@@ -1,46 +1,76 @@
 {
-  "version": 1,
-  "description": "Assets open source de alta fidelidade para Moon Ops. Baixar via tools/download_assets.py",
-  "meshes": [
-    {
-      "id": "lunar_surface",
-      "path": "assets/meshes/lunar_surface.gltf",
-      "source": "https://nasa3d.arc.nasa.gov/",
-      "license": "NASA Media Guidelines (uso público)"
-    },
-    {
-      "id": "lunar_lander",
-      "path": "assets/meshes/lunar_lander.gltf",
-      "source": "https://nasa3d.arc.nasa.gov/",
-      "license": "NASA"
-    },
-    {
-      "id": "fps_arm_weapon",
-      "path": "assets/meshes/fps_arm_weapon.gltf",
-      "source": "https://sketchfab.com/",
-      "license": "CC-BY (verificar por modelo)"
-    },
-    {
-      "id": "earth",
-      "path": "assets/meshes/earth.gltf",
-      "source": "https://nasa3d.arc.nasa.gov/",
-      "license": "NASA"
-    }
-  ],
+  "version": 2,
+  "description": "Assets open source para Moon Ops. Baixar via tools/download_assets.py",
   "textures": [
     {
       "id": "regolith_pbr",
+      "polyhaven_id": "rocky_terrain_02",
       "path": "assets/textures/regolith_4k/",
-      "source": "https://polyhaven.com/",
+      "maps": ["diff", "nor_gl", "rough"],
+      "resolution": "2k",
+      "source": "https://polyhaven.com/a/moon_02",
       "license": "CC0"
+    },
+    {
+      "id": "earth_albedo",
+      "url": "https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg",
+      "path": "assets/textures/earth_2k.jpg",
+      "source": "https://www.solarsystemscope.com/textures/",
+      "license": "CC BY 4.0 (Solar System Scope)"
     }
   ],
   "hdri": [
     {
       "id": "space_moon",
+      "polyhaven_id": "moon_lab",
       "path": "assets/hdri/space_moon.hdr",
-      "source": "https://polyhaven.com/",
+      "resolution": "2k",
+      "source": "https://polyhaven.com/a/moon_lab",
       "license": "CC0"
+    }
+  ],
+  "materials": [
+    {
+      "id": "regolith_pbr",
+      "path": "assets/materials/regolith_pbr.json",
+      "texture_dir": "assets/textures/regolith_4k/",
+      "metallic": 0.0,
+      "roughness": 0.92
+    }
+  ],
+  "meshes": [
+    {
+      "id": "lunar_surface",
+      "path": "assets/meshes/lunar_surface.gltf",
+      "generator": "plane",
+      "size": [200.0, 200.0],
+      "subdivisions": 64,
+      "material": "assets/materials/regolith_pbr.json",
+      "license": "Procedural + CC0 regolith"
+    },
+    {
+      "id": "earth",
+      "path": "assets/meshes/earth.gltf",
+      "generator": "sphere",
+      "radius": 1.0,
+      "segments": 48,
+      "rings": 32,
+      "albedo": "../textures/earth_2k.jpg",
+      "metallic": 0.0,
+      "roughness": 0.6,
+      "license": "Procedural + Solar System Scope texture"
+    },
+    {
+      "id": "lunar_lander",
+      "path": "assets/meshes/lunar_lander.gltf",
+      "generator": "lander",
+      "license": "Procedural proxy"
+    },
+    {
+      "id": "fps_arm_weapon",
+      "path": "assets/meshes/fps_arm_weapon.gltf",
+      "generator": "weapon",
+      "license": "Procedural proxy"
     }
   ]
 }

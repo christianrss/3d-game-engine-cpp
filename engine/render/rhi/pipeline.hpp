@@ -31,6 +31,8 @@ struct GraphicsPipelineDesc {
     Format depthFormat = Format::D32_SFLOAT;
     bool depthTest = true;
     bool depthWrite = true;
+    /// Saídas MRT do fragment shader (location, nome) — OpenGL: glBindFragDataLocation.
+    std::vector<std::pair<uint32_t, std::string>> fragmentOutputs;
 };
 
 class IPipeline {

@@ -18,6 +18,8 @@ public:
     virtual void end() = 0;
 
     virtual void beginRenderPass(const ClearColor& color, const ClearDepth* depth = nullptr) = 0;
+    /// Mantém cor do framebuffer; limpa apenas depth (overlay pós-deferred).
+    virtual void beginOverlayPass() = 0;
     virtual void endRenderPass() = 0;
 
     virtual void setViewport(const Viewport& viewport) = 0;

@@ -5,6 +5,7 @@
 #include "types.hpp"
 
 #include <cstdint>
+#include <cstddef>
 #include <memory>
 
 namespace engine::render::rhi {
@@ -24,6 +25,7 @@ public:
     [[nodiscard]] virtual uint32_t width() const = 0;
     [[nodiscard]] virtual uint32_t height() const = 0;
     [[nodiscard]] virtual Format format() const = 0;
+    [[nodiscard]] virtual uintptr_t nativeHandle() const { return 0; }
 };
 
 using TexturePtr = std::unique_ptr<ITexture>;

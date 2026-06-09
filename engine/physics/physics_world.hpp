@@ -34,6 +34,7 @@ public:
     [[nodiscard]] math::Vec3 getBodyPosition(BodyId id) const;
     [[nodiscard]] math::Vec3 getBodyVelocity(BodyId id) const;
     void applyImpulse(BodyId id, const math::Vec3& impulse);
+    void setBodyLinearVelocity(BodyId id, const math::Vec3& velocity);
 
 private:
     struct Impl;

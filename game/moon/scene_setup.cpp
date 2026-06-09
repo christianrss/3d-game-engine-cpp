@@ -82,13 +82,16 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
 
     // Terra em órbita (visual)
     ctx.earthOrbit = world.create();
-    world.addComponent<ecs::TransformComponent>(ctx.earthOrbit);
+    world.addComponent<ecs::TransformComponent>(ctx.earthOrbit, ecs::TransformComponent{
+        .world = {.scale = {35.0f, 35.0f, 35.0f}},
+    });
     world.addComponent<ecs::OrbitalBodyComponent>(ctx.earthOrbit, ecs::OrbitalBodyComponent{
         .elements = {
-            .focusPosition = {0.0f, 0.0f, 0.0f},
-            .semiMajorAxis = 2000.0f,
-            .eccentricity = 0.05f,
-            .periodSeconds = 120.0f,
+            .focusPosition = {0.0f, 80.0f, 0.0f},
+            .semiMajorAxis = 450.0f,
+            .eccentricity = 0.12f,
+            .inclination = 0.35f,
+            .periodSeconds = 90.0f,
         },
     });
     world.addComponent<ecs::MeshComponent>(ctx.earthOrbit, ecs::MeshComponent{

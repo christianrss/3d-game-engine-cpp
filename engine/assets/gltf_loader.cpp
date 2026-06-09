@@ -11,21 +11,67 @@ namespace engine::assets {
 
 namespace {
 
-math::Vec3 readVec3(const std::vector<double>& v) {
-    if (v.size() < 3) return {};
-    return {static_cast<float>(v[0]), static_cast<float>(v[1]), static_cast<float>(v[2])};
+std::size_t componentCount(int type) {
+    switch (type) {
+    case TINYGLTF_TYPE_VEC2: return 2;
+    case TINYGLTF_TYPE_VEC3: return 3;
+    case TINYGLTF_TYPE_VEC4: return 4;
+    default: return 1;
+    }
 }
 
-void readAccessorVertices(const tinygltf::Model& model, int accessorIndex, std::vector<render::Vertex>& out) {
+std::size_t componentTypeSize(int componentType) {
+    switch (componentType) {
+    case TINYGLTF_COMPONENT_TYPE_BYTE: return 1;
+    case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE: return 1;
+    case TINYGLTF_COMPONENT_TYPE_SHORT: return 2;
+    case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT: return 2;
+    case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT: return 4;
+    case TINYGLTF_COMPONENT_TYPE_FLOAT: return 4;
+    default: return 4;
+    }
+}
+
+using Vec3Member = math::Vec3 render::Vertex::*;
+
+void readVec3Attribute(const tinygltf::Model& model, int accessorIndex, std::vector<render::Vertex>& out,
+                       Vec3Member field) {
     if (accessorIndex < 0) return;
     const auto& accessor = model.accessors[accessorIndex];
     const auto& bufferView = model.bufferViews[accessor.bufferView];
     const auto& buffer = model.buffers[bufferView.buffer];
-    const float* data = reinterpret_cast<const float*>(&buffer.data[bufferView.byteOffset + accessor.byteOffset]);
-    const std::size_t count = accessor.count;
-    if (out.size() < count) out.resize(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        out[i].position = {data[i * 3 + 0], data[i * 3 + 1], data[i * 3 + 2]};
+
+    const std::size_t comps = componentCount(accessor.type);
+    const std::size_t compSize = componentTypeSize(accessor.componentType);
+    const std::size_t elementBytes = comps * compSize;
+    const std::size_t stride = bufferView.byteStride > 0 ? bufferView.byteStride : elementBytes;
+
+    const uint8_t* base = &buffer.data[bufferView.byteOffset + accessor.byteOffset];
+    if (out.size() < accessor.count) out.resize(accessor.count);
+
+    for (std::size_t i = 0; i < accessor.count; ++i) {
+        const float* v = reinterpret_cast<const float*>(base + i * stride);
+        (out[i].*field) = {v[0], v[1], v[2]};
+    }
+}
+
+void readVec2Attribute(const tinygltf::Model& model, int accessorIndex, std::vector<render::Vertex>& out) {
+    if (accessorIndex < 0) return;
+    const auto& accessor = model.accessors[accessorIndex];
+    const auto& bufferView = model.bufferViews[accessor.bufferView];
+    const auto& buffer = model.buffers[bufferView.buffer];
+
+    const std::size_t comps = componentCount(accessor.type);
+    const std::size_t compSize = componentTypeSize(accessor.componentType);
+    const std::size_t elementBytes = comps * compSize;
+    const std::size_t stride = bufferView.byteStride > 0 ? bufferView.byteStride : elementBytes;
+
+    const uint8_t* base = &buffer.data[bufferView.byteOffset + accessor.byteOffset];
+    if (out.size() < accessor.count) out.resize(accessor.count);
+
+    for (std::size_t i = 0; i < accessor.count; ++i) {
+        const float* v = reinterpret_cast<const float*>(base + i * stride);
+        out[i].texCoord = {v[0], v[1]};
     }
 }
 
@@ -58,25 +104,13 @@ GltfScene loadGltfScene(const std::string& path) {
 
             std::vector<render::Vertex> vertices;
             if (auto it = primitive.attributes.find("POSITION"); it != primitive.attributes.end()) {
-                readAccessorVertices(model, it->second, vertices);
+                readVec3Attribute(model, it->second, vertices, &render::Vertex::position);
             }
             if (auto it = primitive.attributes.find("NORMAL"); it != primitive.attributes.end()) {
-                const auto& accessor = model.accessors[it->second];
-                const auto& bufferView = model.bufferViews[accessor.bufferView];
-                const auto& buffer = model.buffers[bufferView.buffer];
-                const float* data = reinterpret_cast<const float*>(&buffer.data[bufferView.byteOffset + accessor.byteOffset]);
-                for (std::size_t i = 0; i < accessor.count && i < vertices.size(); ++i) {
-                    vertices[i].normal = {data[i * 3], data[i * 3 + 1], data[i * 3 + 2]};
-                }
+                readVec3Attribute(model, it->second, vertices, &render::Vertex::normal);
             }
             if (auto it = primitive.attributes.find("TEXCOORD_0"); it != primitive.attributes.end()) {
-                const auto& accessor = model.accessors[it->second];
-                const auto& bufferView = model.bufferViews[accessor.bufferView];
-                const auto& buffer = model.buffers[bufferView.buffer];
-                const float* data = reinterpret_cast<const float*>(&buffer.data[bufferView.byteOffset + accessor.byteOffset]);
-                for (std::size_t i = 0; i < accessor.count && i < vertices.size(); ++i) {
-                    vertices[i].texCoord = {data[i * 2], data[i * 2 + 1]};
-                }
+                readVec2Attribute(model, it->second, vertices);
             }
 
             if (primitive.indices >= 0) {
@@ -107,6 +141,16 @@ GltfScene loadGltfScene(const std::string& path) {
                 if (mat.pbrMetallicRoughness.baseColorTexture.index >= 0) {
                     const auto& tex = model.textures[mat.pbrMetallicRoughness.baseColorTexture.index];
                     if (tex.source >= 0) mesh.material.albedoTexture = model.images[tex.source].uri;
+                }
+                if (mat.normalTexture.index >= 0) {
+                    const auto& tex = model.textures[mat.normalTexture.index];
+                    if (tex.source >= 0) mesh.material.normalTexture = model.images[tex.source].uri;
+                }
+                if (mat.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0) {
+                    const auto& tex = model.textures[mat.pbrMetallicRoughness.metallicRoughnessTexture.index];
+                    if (tex.source >= 0) {
+                        mesh.material.metallicRoughnessTexture = model.images[tex.source].uri;
+                    }
                 }
             }
 

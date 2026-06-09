@@ -18,6 +18,7 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/animation/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/audio/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/ui/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/script/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/render/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/render/rhi/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/render/backends/opengl/*.cpp"
@@ -82,6 +83,14 @@ target_link_libraries(lunar_engine PUBLIC enkiTS::enkiTS)
 
 find_package(imgui CONFIG REQUIRED)
 target_link_libraries(lunar_engine PUBLIC imgui::imgui)
+
+find_package(nlohmann_json CONFIG REQUIRED)
+target_link_libraries(lunar_engine PUBLIC nlohmann_json::nlohmann_json)
+
+find_package(Lua REQUIRED)
+find_path(SOL2_INCLUDE_DIRS "sol/sol.hpp" REQUIRED)
+target_include_directories(lunar_engine PUBLIC ${LUA_INCLUDE_DIR} ${SOL2_INCLUDE_DIRS})
+target_link_libraries(lunar_engine PUBLIC ${LUA_LIBRARIES})
 
 target_sources(lunar_engine PRIVATE
     ${CMAKE_SOURCE_DIR}/third_party/imgui/backends/imgui_impl_sdl3.cpp

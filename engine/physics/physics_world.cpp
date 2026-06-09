@@ -143,4 +143,10 @@ void PhysicsWorld::applyImpulse(BodyId id, const math::Vec3& impulse) {
     m_impl->system->GetBodyInterface().AddImpulse(it->second, JPH::Vec3(impulse.x, impulse.y, impulse.z));
 }
 
+void PhysicsWorld::setBodyLinearVelocity(BodyId id, const math::Vec3& velocity) {
+    const auto it = m_impl->bodies.find(id);
+    if (it == m_impl->bodies.end()) return;
+    m_impl->system->GetBodyInterface().SetLinearVelocity(it->second, JPH::Vec3(velocity.x, velocity.y, velocity.z));
+}
+
 } // namespace engine::physics

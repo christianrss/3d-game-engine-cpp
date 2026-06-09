@@ -1,0 +1,7 @@
+{
+  "albedo": "assets/textures/regolith_4k/diff_2k.jpg",
+  "normal": "assets/textures/regolith_4k/nor_gl_2k.jpg",
+  "metallicRoughness": "assets/textures/regolith_4k/rough_2k.jpg",
+  "metallic": 0.0,
+  "roughness": 0.92
+}

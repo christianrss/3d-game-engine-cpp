@@ -58,6 +58,7 @@ public:
     void begin() override {}
     void end() override {}
     void beginRenderPass(const rhi::ClearColor&, const rhi::ClearDepth*) override {}
+    void beginOverlayPass() override {}
     void endRenderPass() override {}
     void setViewport(const rhi::Viewport&) override {}
     void setPipeline(rhi::IPipeline&) override {}

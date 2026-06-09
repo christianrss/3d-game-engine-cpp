@@ -1,13 +1,15 @@
 #include "moon_game.hpp"
 
 #include "engine/core/log.hpp"
-#include "engine/ecs/systems/character_system.hpp"
 #include "engine/ecs/systems/orbital_system.hpp"
 #include "engine/ecs/systems/projectile_system.hpp"
 #include "engine/ecs/systems/vehicle_system.hpp"
 #include "engine/ecs/systems/weapon_system.hpp"
+#include "engine/assets/texture_loader.hpp"
 #include "engine/render/rhi/types.hpp"
+#include "engine/render/scene_renderer.hpp"
 
+#include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace game::moon {
@@ -18,16 +20,20 @@ void MoonGame::onInit() {
     setupMoonScene(m_world, m_physics, m_camera, m_scene);
 
     m_world.addSystem(std::make_unique<engine::ecs::systems::OrbitalSystem>());
-    m_world.addSystem(std::make_unique<engine::ecs::systems::CharacterSystem>(
-        m_input, m_physics, m_camera, m_scene.playerBody));
+    auto characterSystem = std::make_unique<engine::ecs::systems::CharacterSystem>(
+        m_input, m_physics, m_camera, m_scene.playerBody);
+    m_characterSystem = characterSystem.get();
+    m_world.addSystem(std::move(characterSystem));
     m_world.addSystem(std::make_unique<engine::ecs::systems::VehicleSystem>(m_input, m_physics));
-    m_world.addSystem(std::make_unique<engine::ecs::systems::WeaponSystem>(m_input));
+    m_world.addSystem(std::make_unique<engine::ecs::systems::WeaponSystem>(m_input, m_camera));
     m_world.addSystem(std::make_unique<engine::ecs::systems::ProjectileSystem>(m_physics));
 
-    m_meshRenderer = std::make_unique<engine::render::MeshRenderer>(device());
+    m_sceneRenderer = std::make_unique<engine::render::SceneRenderer>(device());
     m_deferred = std::make_unique<engine::render::passes::DeferredRenderer>(
         device(), window().width(), window().height());
     m_deferred->applyIbl("assets/hdri/space_moon.hdr");
+    const auto iblAmbient = engine::assets::loadHdrAmbientColor("assets/hdri/space_moon.hdr");
+    m_sceneRenderer->setLighting({0.4f, 0.8f, 0.2f}, {3.0f, 3.0f, 2.8f}, 1.2f, iblAmbient, 1.1f);
     m_post = std::make_unique<engine::render::passes::PostProcessChain>(device());
     m_rayTracing = std::make_unique<engine::render::rt::RayTracingPass>(device());
     m_particles = std::make_unique<engine::render::vfx::ParticleSystem>(device());
@@ -37,10 +43,14 @@ void MoonGame::onInit() {
     m_audio.init();
     m_hud.init(window().sdlWindow());
 
+    if (m_lua.loadScript("scripts/main.lua")) {
+        m_lua.callOnInit();
+    }
+
     window().setRelativeMouseMode(true);
     window().setMouseCapture(true);
 
-    engine::core::Log::info("Backend: {} | WASD mover | F atirar | E interagir | M mapa",
+    engine::core::Log::info("Backend: {} | WASD mover | F atirar | E lander | M mapa | Space pular",
                             device().backendName());
 }
 
@@ -64,13 +74,17 @@ void MoonGame::onUpdate(float dt) {
         m_showMap = !m_showMap;
     }
 
-    m_physics.step(dt);
     m_world.update(dt);
+    m_physics.step(dt);
+    m_characterSystem->syncFromPhysics(m_world);
+
+    m_lua.callOnUpdate(dt);
     m_animator.update(m_world, dt);
     m_particles->update(dt);
 
     if (auto* hud = m_world.getComponent<engine::ecs::HudStateComponent>(m_scene.player)) {
         hud->altitude = m_camera.position.y;
+        hud->oxygen = std::max(0.0f, hud->oxygen - dt * 0.02f);
     }
 
     if (auto* vehicle = m_world.getComponent<engine::ecs::VehicleComponent>(m_scene.lander)) {
@@ -95,9 +109,8 @@ void MoonGame::onRender() {
     using namespace engine::render::rhi;
 
     const float aspect = static_cast<float>(window().width()) / static_cast<float>(window().height());
-    const ClearColor clear = backendIdentityColor(device().backend());
+    const ClearColor sky{0.01f, 0.01f, 0.05f, 1.0f};
     const engine::math::Mat4 viewProj = m_camera.viewProjection(aspect);
-    const engine::math::Mat4 model = glm::rotate(engine::math::Mat4(1.0f), m_sceneTime, engine::math::Vec3(0, 1, 0));
 
     device().beginFrame();
 
@@ -109,19 +122,13 @@ void MoonGame::onRender() {
     auto& cmd = device().commandBuffer();
     cmd.setViewport(viewport);
 
-    if (device().backend() == engine::render::rhi::BackendType::OpenGL) {
-        engine::render::rhi::ClearDepth depth{};
-        cmd.beginRenderPass(clear, &depth);
-        m_meshRenderer->draw(viewProj, model, m_camera.position, m_sceneTime);
-        cmd.endRenderPass();
-    } else {
-        device().clear(clear);
-    }
-
-    m_deferred->lightingPass(glm::inverse(viewProj), {
-        .direction = {0.4f, 0.8f, 0.2f},
-        .color = {3.0f, 3.0f, 2.8f},
-    });
+    engine::render::rhi::ClearDepth depth{};
+    cmd.beginRenderPass(sky, &depth);
+    m_sceneRenderer->drawWorld(m_world, viewProj, m_camera, m_sceneTime,
+                               engine::render::SceneRenderPass::Forward);
+    m_sceneRenderer->drawProjectiles(m_world, viewProj, m_camera, m_sceneTime);
+    m_sceneRenderer->drawViewModel(m_world, m_scene.player, viewProj, m_camera, m_sceneTime);
+    cmd.endRenderPass();
 
     m_fog->render(glm::inverse(viewProj));
     m_particles->render();

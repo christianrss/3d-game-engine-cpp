@@ -3,6 +3,7 @@
 #include "engine/ecs/components.hpp"
 #include "engine/math/orbital.hpp"
 
+#include <cmath>
 #include <glm/glm.hpp>
 
 namespace engine::ecs::systems {
@@ -29,20 +30,45 @@ void CharacterSystem::update(World& world, float dt) {
         if (m_input.isActionDown(platform::Action::MoveLeft)) move -= m_camera.right();
         if (m_input.isActionDown(platform::Action::MoveRight)) move += m_camera.right();
 
+        math::Vec3 velocity = m_physics.getBodyVelocity(m_playerBody);
         if (glm::length(move) > 0.0f) {
             move = math::normalize(math::Vec3(move.x, 0.0f, move.z));
             const float speed = m_input.isActionDown(platform::Action::Sprint) ? ctrl->sprintSpeed : ctrl->walkSpeed;
-            transform->world.position += move * speed * dt;
+            velocity.x = move.x * speed;
+            velocity.z = move.z * speed;
+        } else {
+            velocity.x = 0.0f;
+            velocity.z = 0.0f;
         }
+        m_physics.setBodyLinearVelocity(m_playerBody, velocity);
 
         if (m_input.wasActionPressed(platform::Action::Jump) && ctrl->onGround) {
             m_physics.applyImpulse(m_playerBody, {0.0f, ctrl->jumpSpeed * 80.0f, 0.0f});
             ctrl->onGround = false;
         }
 
-        m_camera.position = transform->world.position + math::Vec3(0.0f, 1.7f, 0.0f);
         m_camera.rotate(m_input.mouseDeltaX() * 0.002f, m_input.mouseDeltaY() * 0.002f);
+        (void)dt;
+    }
+}
+
+void CharacterSystem::syncFromPhysics(World& world) {
+    auto& controllers = world.components<CharacterControllerComponent>();
+    auto& transforms = world.components<TransformComponent>();
+
+    for (const EntityId id : controllers.entities()) {
+        auto* ctrl = controllers.get(id);
+        auto* transform = transforms.get(id);
+        if (!ctrl || !transform) continue;
+
+        const math::Vec3 bodyPos = m_physics.getBodyPosition(m_playerBody);
+        const math::Vec3 vel = m_physics.getBodyVelocity(m_playerBody);
+
+        transform->world.position = {bodyPos.x, bodyPos.y - 0.9f, bodyPos.z};
         transform->local.position = transform->world.position;
+        m_camera.position = transform->world.position + math::Vec3(0.0f, 1.7f, 0.0f);
+
+        ctrl->onGround = bodyPos.y <= 2.05f && std::abs(vel.y) < 0.5f;
     }
 }
 

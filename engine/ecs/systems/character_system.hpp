@@ -14,6 +14,7 @@ public:
                     physics::BodyId playerBody);
 
     void update(World& world, float dt) override;
+    void syncFromPhysics(World& world);
 
 private:
     platform::InputMap& m_input;

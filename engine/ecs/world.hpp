@@ -46,6 +46,11 @@ public:
     }
 
     template<typename T>
+    const T* getComponent(Entity entity) const {
+        return const_cast<World*>(this)->m_registry.get<T>().get(entity.id);
+    }
+
+    template<typename T>
     void removeComponent(Entity entity) {
         m_registry.remove<T>(entity.id);
     }

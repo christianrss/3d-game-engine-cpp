@@ -7,11 +7,14 @@ using engine::ecs::Entity;
 
 namespace engine::ecs::systems {
 
-WeaponSystem::WeaponSystem(platform::InputMap& input) : m_input(input) {}
+WeaponSystem::WeaponSystem(platform::InputMap& input, math::Camera& camera)
+    : m_input(input)
+    , m_camera(camera) {}
 
 void WeaponSystem::update(World& world, float dt) {
     auto& weapons = world.components<WeaponComponent>();
     auto& viewmodels = world.components<ViewModelComponent>();
+    auto& transforms = world.components<TransformComponent>();
 
     for (const EntityId id : weapons.entities()) {
         auto* weapon = weapons.get(id);
@@ -35,14 +38,17 @@ void WeaponSystem::update(World& world, float dt) {
             weapon->ammo--;
             weapon->cooldown = 1.0f / weapon->fireRate;
 
+            const math::Vec3 direction = math::normalize(m_camera.forward());
             Entity projectile = world.create();
             world.addComponent<ProjectileComponent>(projectile, ProjectileComponent{
                 .speed = 200.0f,
                 .lifetime = 3.0f,
                 .damage = 25.0f,
-                .direction = {0.0f, 0.0f, 1.0f},
+                .direction = direction,
             });
-            world.addComponent<TransformComponent>(projectile);
+            world.addComponent<TransformComponent>(projectile, TransformComponent{
+                .world = {.position = m_camera.position + direction * 0.5f},
+            });
 
             for (const EntityId vmId : viewmodels.entities()) {
                 if (auto* vm = viewmodels.get(vmId)) {
@@ -50,6 +56,7 @@ void WeaponSystem::update(World& world, float dt) {
                     vm->animationTime = 0.0f;
                 }
             }
+            (void)transforms;
         }
     }
 }

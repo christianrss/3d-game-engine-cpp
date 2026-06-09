@@ -93,11 +93,24 @@ public:
         , m_format(desc.format) {
         glGenTextures(1, &m_id);
         glBindTexture(GL_TEXTURE_2D, m_id);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(desc.width),
-                     static_cast<GLsizei>(desc.height), 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                     desc.initialData);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        if (desc.format == rhi::Format::D32_SFLOAT) {
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F,
+                         static_cast<GLsizei>(desc.width), static_cast<GLsizei>(desc.height),
+                         0, GL_DEPTH_COMPONENT, GL_FLOAT, desc.initialData);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        } else {
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(desc.width),
+                         static_cast<GLsizei>(desc.height), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                         desc.initialData);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        }
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 
@@ -110,6 +123,7 @@ public:
     [[nodiscard]] uint32_t width() const override { return m_width; }
     [[nodiscard]] uint32_t height() const override { return m_height; }
     [[nodiscard]] rhi::Format format() const override { return m_format; }
+    [[nodiscard]] uintptr_t nativeHandle() const override { return static_cast<uintptr_t>(m_id); }
     [[nodiscard]] GLuint id() const { return m_id; }
 
 private:
@@ -125,14 +139,21 @@ public:
     void end() override {}
 
     void beginRenderPass(const rhi::ClearColor& color, const rhi::ClearDepth* depth) override {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
         glClearColor(color.r, color.g, color.b, color.a);
-        GLbitfield mask = GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT;
         if (depth) {
             glClearDepthf(depth->depth);
         } else {
             glClearDepthf(1.0f);
         }
-        glClear(mask);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    }
+
+    void beginOverlayPass() override {
+        glClearDepthf(1.0f);
+        glClear(GL_DEPTH_BUFFER_BIT);
     }
 
     void endRenderPass() override {}
@@ -193,7 +214,7 @@ public:
 
     void drawIndexed(uint32_t indexCount, uint32_t, uint32_t) override {
         if (m_pipeline) {
-            glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount), GL_UNSIGNED_SHORT, nullptr);
+            glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount), GL_UNSIGNED_INT, nullptr);
         }
     }
 
@@ -324,6 +345,9 @@ rhi::PipelinePtr OpenGLDevice::createGraphicsPipeline(const rhi::GraphicsPipelin
     const GLuint program = glCreateProgram();
     glAttachShader(program, vs->shader());
     glAttachShader(program, fs->shader());
+    for (const auto& [location, name] : desc.fragmentOutputs) {
+        glBindFragDataLocation(program, static_cast<GLuint>(location), name.c_str());
+    }
     glLinkProgram(program);
 
     GLint ok = 0;
@@ -335,9 +359,17 @@ rhi::PipelinePtr OpenGLDevice::createGraphicsPipeline(const rhi::GraphicsPipelin
         throw std::runtime_error(log);
     }
 
-    const GLuint blockIndex = glGetUniformBlockIndex(program, "FrameUBO");
-    if (blockIndex != GL_INVALID_INDEX) {
-        glUniformBlockBinding(program, blockIndex, 0);
+    const GLuint frameBlock = glGetUniformBlockIndex(program, "FrameUBO");
+    if (frameBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, frameBlock, 0);
+    }
+    const GLuint materialBlock = glGetUniformBlockIndex(program, "MaterialUBO");
+    if (materialBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, materialBlock, 1);
+    }
+    const GLuint lightBlock = glGetUniformBlockIndex(program, "LightUBO");
+    if (lightBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, lightBlock, 0);
     }
 
     return std::make_unique<OpenGLPipeline>(PipelineState{program});
