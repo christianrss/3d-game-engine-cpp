@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "description": "Assets open source de alta fidelidade para Moon Ops. Baixar via tools/download_assets.py",
+  "meshes": [
+    {
+      "id": "lunar_surface",
+      "path": "assets/meshes/lunar_surface.gltf",
+      "source": "https://nasa3d.arc.nasa.gov/",
+      "license": "NASA Media Guidelines (uso público)"
+    },
+    {
+      "id": "lunar_lander",
+      "path": "assets/meshes/lunar_lander.gltf",
+      "source": "https://nasa3d.arc.nasa.gov/",
+      "license": "NASA"
+    },
+    {
+      "id": "fps_arm_weapon",
+      "path": "assets/meshes/fps_arm_weapon.gltf",
+      "source": "https://sketchfab.com/",
+      "license": "CC-BY (verificar por modelo)"
+    },
+    {
+      "id": "earth",
+      "path": "assets/meshes/earth.gltf",
+      "source": "https://nasa3d.arc.nasa.gov/",
+      "license": "NASA"
+    }
+  ],
+  "textures": [
+    {
+      "id": "regolith_pbr",
+      "path": "assets/textures/regolith_4k/",
+      "source": "https://polyhaven.com/",
+      "license": "CC0"
+    }
+  ],
+  "hdri": [
+    {
+      "id": "space_moon",
+      "path": "assets/hdri/space_moon.hdr",
+      "source": "https://polyhaven.com/",
+      "license": "CC0"
+    }
+  ]
+}

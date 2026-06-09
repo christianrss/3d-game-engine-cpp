@@ -1,0 +1,23 @@
+{
+  "name": "lunar-engine",
+  "version-string": "0.1.0",
+  "description": "AAA game engine with moon FPS vertical slice",
+  "dependencies": [
+    "glm",
+    "sdl3",
+    "spdlog",
+    "catch2",
+    "tinygltf",
+    "joltphysics",
+    "enkits",
+    "imgui",
+    {
+      "name": "glad",
+      "features": ["gl-api-46"]
+    },
+    "volk",
+    "stb",
+    "miniaudio"
+  ],
+  "builtin-baseline": "edffab1bcd2cb5b8c17d6ba34d5651ea0bf82979"
+}

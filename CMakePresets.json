@@ -1,0 +1,107 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_TOOLCHAIN_FILE": {
+          "type": "FILEPATH",
+          "value": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+        }
+      }
+    },
+    {
+      "name": "windows-vulkan",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "ENGINE_BACKEND": "VULKAN"
+      }
+    },
+    {
+      "name": "windows-d3d12",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "ENGINE_BACKEND": "D3D12"
+      }
+    },
+    {
+      "name": "windows-opengl",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "ENGINE_BACKEND": "OPENGL"
+      }
+    },
+    {
+      "name": "linux-vulkan",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "ENGINE_BACKEND": "VULKAN"
+      }
+    },
+    {
+      "name": "linux-opengl",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "ENGINE_BACKEND": "OPENGL"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-vulkan",
+      "configurePreset": "windows-vulkan"
+    },
+    {
+      "name": "windows-d3d12",
+      "configurePreset": "windows-d3d12"
+    },
+    {
+      "name": "windows-opengl",
+      "configurePreset": "windows-opengl"
+    },
+    {
+      "name": "linux-vulkan",
+      "configurePreset": "linux-vulkan"
+    },
+    {
+      "name": "linux-opengl",
+      "configurePreset": "linux-opengl"
+    }
+  ]
+}

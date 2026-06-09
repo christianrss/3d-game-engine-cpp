@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        backend: [D3D12, VULKAN, OPENGL]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
+          C:/vcpkg/bootstrap-vcpkg.bat
+          echo "VCPKG_ROOT=C:/vcpkg" >> $env:GITHUB_ENV
+
+      - name: Configure
+        run: cmake --preset windows-${{ matrix.backend == 'D3D12' && 'd3d12' || (matrix.backend == 'VULKAN' && 'vulkan' || 'opengl') }}
+
+      - name: Build
+        run: cmake --build build/windows-${{ matrix.backend == 'D3D12' && 'd3d12' || (matrix.backend == 'VULKAN' && 'vulkan' || 'opengl') }}
+
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        backend: [VULKAN, OPENGL]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxi-dev libxxf86vm-dev libgl1-mesa-dev
+
+      - name: Setup vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
+          ~/vcpkg/bootstrap-vcpkg.sh
+          echo "VCPKG_ROOT=$HOME/vcpkg" >> $GITHUB_ENV
+
+      - name: Configure
+        run: cmake --preset linux-${{ matrix.backend == 'VULKAN' && 'vulkan' || 'opengl' }}
+
+      - name: Build
+        run: cmake --build build/linux-${{ matrix.backend == 'VULKAN' && 'vulkan' || 'opengl' }}
