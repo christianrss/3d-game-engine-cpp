@@ -25,6 +25,16 @@ render::rhi::TexturePtr uploadRgba(render::rhi::IDevice& device, int w, int h, c
 
 } // namespace
 
+render::rhi::TexturePtr uploadTextureRgba(render::rhi::IDevice& device, int width, int height,
+                                            const uint8_t* pixels) {
+    if (width <= 0 || height <= 0 || !pixels) return {};
+    auto texture = uploadRgba(device, width, height, pixels);
+    if (texture) {
+        core::Log::info("Textura embutida carregada ({}x{})", width, height);
+    }
+    return texture;
+}
+
 render::rhi::TexturePtr loadTexture2D(render::rhi::IDevice& device, const std::string& path) {
     if (!std::filesystem::exists(path)) {
         core::Log::warn("Textura não encontrada: {}", path);
@@ -103,13 +113,12 @@ render::rhi::TexturePtr loadHdrEquirect(render::rhi::IDevice& device, const std:
             const int sx = x * w / outW;
             const int sy = y * h / outH;
             const float* src = &pixels[(sy * w + sx) * 3];
-            const float exposure = 1.2f;
+            constexpr float exposure = 2.8f;
             const math::Vec3 hdr{src[0] * exposure, src[1] * exposure, src[2] * exposure};
-            const math::Vec3 mapped = hdr / (hdr + math::Vec3(1.0f));
             const std::size_t i = static_cast<std::size_t>(y * outW + x) * 4;
-            rgba[i + 0] = static_cast<uint8_t>(std::min(mapped.x, 1.0f) * 255.0f);
-            rgba[i + 1] = static_cast<uint8_t>(std::min(mapped.y, 1.0f) * 255.0f);
-            rgba[i + 2] = static_cast<uint8_t>(std::min(mapped.z, 1.0f) * 255.0f);
+            rgba[i + 0] = static_cast<uint8_t>(std::min(hdr.x, 1.0f) * 255.0f);
+            rgba[i + 1] = static_cast<uint8_t>(std::min(hdr.y, 1.0f) * 255.0f);
+            rgba[i + 2] = static_cast<uint8_t>(std::min(hdr.z, 1.0f) * 255.0f);
             rgba[i + 3] = 255;
         }
     }

@@ -93,11 +93,11 @@ void MoonGame::onInit() {
     m_deferred = std::make_unique<engine::render::passes::DeferredRenderer>(
         device(), m_frameWidth, m_frameHeight);
 
-    m_deferred->applyIbl("assets/hdri/space_moon.hdr");
+    m_deferred->applyIbl("assets/hdri/space_night.hdr");
 
-    const auto iblAmbient = engine::assets::loadHdrAmbientColor("assets/hdri/space_moon.hdr");
+    const auto iblAmbient = engine::assets::loadHdrAmbientColor("assets/hdri/space_night.hdr");
 
-    m_sceneRenderer->setLighting({0.35f, 0.72f, 0.22f}, {2.8f, 2.6f, 2.4f}, 2.2f, iblAmbient * 2.5f, 1.8f);
+    m_sceneRenderer->setLighting({0.35f, 0.72f, 0.22f}, {5.0f, 4.8f, 4.2f}, 4.0f, iblAmbient * 1.8f, 1.0f);
 
     m_post = std::make_unique<engine::render::passes::PostProcessChain>(
         device(), m_frameWidth, m_frameHeight);
@@ -351,7 +351,7 @@ void MoonGame::onRender() {
 
     m_rayTracing->render();
 
-    m_post->apply({.bloomIntensity = 0.55f, .exposure = 1.35f});
+    m_post->apply({.bloomIntensity = 0.9f, .exposure = 1.45f});
 
 
 

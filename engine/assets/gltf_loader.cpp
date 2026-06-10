@@ -2,6 +2,8 @@
 
 #include "engine/core/log.hpp"
 
+#include <filesystem>
+
 #define TINYGLTF_IMPLEMENTATION
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -75,6 +77,49 @@ void readVec2Attribute(const tinygltf::Model& model, int accessorIndex, std::vec
     }
 }
 
+GltfImage decodeImage(const tinygltf::Image& image, const std::filesystem::path& baseDir) {
+    GltfImage out;
+    if (!image.uri.empty()) {
+        if (image.uri.rfind("data:", 0) == 0) {
+            if (image.width <= 0 || image.height <= 0 || image.image.empty()) return out;
+            out.width = image.width;
+            out.height = image.height;
+            out.rgba = image.image;
+            if (image.component == 3) {
+                out.rgba.reserve(static_cast<std::size_t>(out.width * out.height * 4));
+                for (std::size_t i = 0; i < image.image.size(); i += 3) {
+                    out.rgba.push_back(image.image[i + 0]);
+                    out.rgba.push_back(image.image[i + 1]);
+                    out.rgba.push_back(image.image[i + 2]);
+                    out.rgba.push_back(255);
+                }
+            }
+            return out;
+        }
+        std::filesystem::path path(image.uri);
+        out.filePath = path.is_absolute() ? path.lexically_normal().string()
+                                          : (baseDir / path).lexically_normal().string();
+        return out;
+    }
+    if (image.width <= 0 || image.height <= 0 || image.image.empty()) return out;
+
+    out.width = image.width;
+    out.height = image.height;
+    out.rgba = image.image;
+    if (image.component == 3) {
+        std::vector<uint8_t> rgba;
+        rgba.reserve(static_cast<std::size_t>(out.width * out.height * 4));
+        for (std::size_t i = 0; i < image.image.size(); i += 3) {
+            rgba.push_back(image.image[i + 0]);
+            rgba.push_back(image.image[i + 1]);
+            rgba.push_back(image.image[i + 2]);
+            rgba.push_back(255);
+        }
+        out.rgba = std::move(rgba);
+    }
+    return out;
+}
+
 } // namespace
 
 GltfScene loadGltfScene(const std::string& path) {
@@ -92,9 +137,13 @@ GltfScene loadGltfScene(const std::string& path) {
         return {};
     }
 
+    const std::filesystem::path filePath(path);
+    const std::filesystem::path baseDir = filePath.parent_path();
+
     GltfScene scene;
+    scene.images.reserve(model.images.size());
     for (const auto& image : model.images) {
-        scene.textures.push_back(image.uri);
+        scene.images.push_back(decodeImage(image, baseDir));
     }
 
     for (const auto& gltfMesh : model.meshes) {
@@ -140,17 +189,15 @@ GltfScene loadGltfScene(const std::string& path) {
                 mesh.material.roughness = static_cast<float>(mat.pbrMetallicRoughness.roughnessFactor);
                 if (mat.pbrMetallicRoughness.baseColorTexture.index >= 0) {
                     const auto& tex = model.textures[mat.pbrMetallicRoughness.baseColorTexture.index];
-                    if (tex.source >= 0) mesh.material.albedoTexture = model.images[tex.source].uri;
+                    mesh.material.albedoImage = tex.source;
                 }
                 if (mat.normalTexture.index >= 0) {
                     const auto& tex = model.textures[mat.normalTexture.index];
-                    if (tex.source >= 0) mesh.material.normalTexture = model.images[tex.source].uri;
+                    mesh.material.normalImage = tex.source;
                 }
                 if (mat.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0) {
                     const auto& tex = model.textures[mat.pbrMetallicRoughness.metallicRoughnessTexture.index];
-                    if (tex.source >= 0) {
-                        mesh.material.metallicRoughnessTexture = model.images[tex.source].uri;
-                    }
+                    mesh.material.metallicRoughnessImage = tex.source;
                 }
             }
 

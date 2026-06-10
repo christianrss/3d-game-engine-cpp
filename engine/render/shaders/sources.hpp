@@ -183,7 +183,8 @@ layout(std140, binding = 1) uniform MaterialUBO {
     vec4 uTint;
     float uMetallic;
     float uRoughness;
-    vec2 uPadMat;
+    float uEmissive;
+    float uPadMat;
 };
 
 layout(std140, binding = 7) uniform ShadowUBO {
@@ -198,7 +199,6 @@ const float PI = 3.14159265;
 
 vec3 sampleNormal(vec3 n) {
     vec3 tangentNormal = texture(uNormalMap, vTexCoord).xyz * 2.0 - 1.0;
-    tangentNormal.y = -tangentNormal.y;
     if (length(tangentNormal) < 0.01) return normalize(n);
     vec3 N = normalize(n);
     vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
@@ -273,12 +273,19 @@ void main() {
             shadow = shadowAt(vWorldPos, uLightViewProj1, uShadowMap1, 0.004, uCascadeData.y);
         }
     }
+    shadow = max(shadow, 0.55);
 
+    float hemi = mix(0.35, 1.0, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
     vec3 color = (kD * albedo / PI + specular) * radiance * NdotL * shadow;
-    color += albedo * uAmbient * 2.5;
-    color *= uExposure;
-    color = color / (color + vec3(0.35));
-    outColor = vec4(pow(color, vec3(0.95)), 1.0);
+    color += albedo * uAmbient * hemi;
+    color += albedo * 0.08;
+    color += uTint.rgb * uEmissive;
+
+    float fog = exp(-vViewDepth * 0.006);
+    vec3 fogColor = vec3(0.015, 0.018, 0.04);
+    color = mix(fogColor, color, fog);
+
+    outColor = vec4(color, 1.0);
 }
 )";
 
@@ -339,22 +346,23 @@ void main() {
     vec3 dir = normalize(vDir);
     float elev = dir.y * 0.5 + 0.5;
 
-    vec3 col = mix(vec3(0.01, 0.012, 0.04), vec3(0.04, 0.05, 0.12), pow(elev, 0.55));
-    float horizon = pow(1.0 - abs(dir.y), 8.0);
-    col += vec3(0.08, 0.09, 0.14) * horizon;
+    vec3 col = mix(vec3(0.008, 0.01, 0.03), vec3(0.04, 0.05, 0.11), pow(elev, 0.7));
+    float horizon = pow(1.0 - abs(dir.y), 6.0);
+    col += vec3(0.06, 0.07, 0.12) * horizon;
 
-    float stars = step(0.9975, hash(floor(dir * 620.0)));
-    col += stars * vec3(1.0, 1.0, 1.1) * (0.6 + 0.4 * hash(dir * 41.0));
+    float stars = step(0.997, hash(floor(dir * 680.0)));
+    col += stars * vec3(1.4, 1.45, 1.6) * (0.55 + 0.45 * hash(dir * 37.0));
 
     vec3 earthDir = normalize(vec3(0.35, 0.55, -0.25));
-    float earthDisk = smoothstep(0.992, 0.9995, dot(dir, earthDir));
-    col += vec3(0.25, 0.45, 0.85) * earthDisk * 2.5;
-    col += vec3(0.6, 0.7, 1.0) * earthDisk * earthDisk * 4.0;
+    float earthDisk = smoothstep(0.990, 0.999, dot(dir, earthDir));
+    col += vec3(0.4, 0.6, 1.2) * earthDisk * 5.0;
+    col += vec3(0.9, 1.0, 1.4) * earthDisk * earthDisk * 8.0;
 
-    vec2 uv = vec2(atan(dir.z, dir.x) / (2.0 * 3.14159265) + 0.5, asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265 + 0.5);
-    if (textureSize(uHdrSky, 0).x > 1) {
+    vec2 uv = vec2(atan(dir.z, dir.x) / (2.0 * 3.14159265) + 0.5,
+                   0.5 - asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265);
+    if (textureSize(uHdrSky, 0).x > 4) {
         vec3 hdr = texture(uHdrSky, uv).rgb;
-        col = mix(col, hdr * 0.6, 0.35);
+        col = mix(col, hdr * 2.0, 0.25);
     }
 
     outColor = vec4(col, 1.0);
@@ -412,8 +420,9 @@ void main() {
     vec3 bloom = texture(uBloom, vUv).rgb;
     vec3 color = scene + bloom * uBloomMix;
     color *= uExposure;
-    color = color / (color + vec3(0.55));
-    outColor = vec4(pow(color, vec3(0.92)), 1.0);
+    color = color / (color + vec3(1.0));
+    color = pow(color, vec3(1.0 / 2.2));
+    outColor = vec4(color, 1.0);
 }
 )";
 

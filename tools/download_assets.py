@@ -117,23 +117,46 @@ def save_gltf(gltf_path: Path, gltf: dict, bin_data: bytes, dry_run: bool) -> No
     log(f"  [gltf] {gltf_path.relative_to(ROOT)}")
 
 
+def terrain_height(px: float, pz: float) -> float:
+    return (
+        math.sin(px * 0.12) * math.cos(pz * 0.10) * 1.2
+        + math.sin(px * 0.31 + 1.1) * math.cos(pz * 0.27 + 0.4) * 0.55
+        + math.sin(px * 0.07) * math.sin(pz * 0.09) * 0.35
+        + math.sin(px * 0.55 + pz * 0.41) * 0.18
+    )
+
+
 def generate_plane(size_x: float, size_z: float, subdivisions: int) -> tuple[list, list]:
     verts: list[tuple] = []
     indices: list[int] = []
     half_x = size_x * 0.5
     half_z = size_z * 0.5
+    cell_x = size_x / subdivisions
+    cell_z = size_z / subdivisions
+    grid: list[tuple[float, float, float]] = []
     for z in range(subdivisions + 1):
         for x in range(subdivisions + 1):
             u = x / subdivisions
             v = z / subdivisions
             px = -half_x + u * size_x
             pz = -half_z + v * size_z
-            noise = (
-                math.sin(px * 0.12) * math.cos(pz * 0.10) * 0.45
-                + math.sin(px * 0.31 + 1.1) * math.cos(pz * 0.27 + 0.4) * 0.18
-                + math.sin(px * 0.07) * math.sin(pz * 0.09) * 0.12
-            )
-            verts.append((px, noise, pz, 0.0, 1.0, 0.0, u * 16.0, v * 16.0))
+            py = terrain_height(px, pz)
+            grid.append((px, py, pz))
+    for z in range(subdivisions + 1):
+        for x in range(subdivisions + 1):
+            idx = z * (subdivisions + 1) + x
+            px, py, pz = grid[idx]
+            u = x / subdivisions
+            v = z / subdivisions
+            h_l = terrain_height(px - cell_x, pz)
+            h_r = terrain_height(px + cell_x, pz)
+            h_d = terrain_height(px, pz - cell_z)
+            h_u = terrain_height(px, pz + cell_z)
+            nx = h_l - h_r
+            ny = 2.0 * min(cell_x, cell_z)
+            nz = h_d - h_u
+            length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+            verts.append((px, py, pz, nx / length, ny / length, nz / length, u * 24.0, v * 24.0))
     for z in range(subdivisions):
         for x in range(subdivisions):
             i0 = z * (subdivisions + 1) + x
@@ -183,33 +206,7 @@ def generate_lander() -> tuple[list, list]:
         ((-1.0, 0.0, 0.7), (-0.7, 0.3, 1.0)),
         ((0.7, 0.0, 0.7), (1.0, 0.3, 1.0)),
     ]
-    verts: list[tuple] = []
-    indices: list[int] = []
-    faces = [
-        (0, 0, 1, 0, 1, 1, 1, 0, 1),
-        (1, 0, 1, 1, 1, 1, 0, 0, 1),
-        (0, 0, 0, 1, 0, 0, 1, 1, 0),
-        (0, 0, 0, 1, 1, 0, 0, 1, 0),
-        (0, 1, 0, 0, 1, 1, 1, 1, 1),
-        (0, 1, 0, 1, 1, 1, 1, 1, 0),
-        (0, 0, 0, 0, 0, 1, 0, 1, 1),
-        (0, 0, 0, 0, 1, 1, 0, 1, 0),
-        (1, 0, 0, 1, 1, 0, 1, 1, 1),
-        (1, 0, 0, 1, 1, 1, 1, 0, 1),
-        (0, 0, 0, 1, 0, 0, 1, 0, 1),
-        (0, 0, 0, 1, 0, 1, 0, 0, 1),
-    ]
-    for (mn, mx) in boxes:
-        base = len(verts)
-        corners = [
-            (mn[0], mn[1], mn[2]), (mx[0], mn[1], mn[2]), (mx[0], mx[1], mn[2]), (mn[0], mx[1], mn[2]),
-            (mn[0], mn[1], mx[2]), (mx[0], mn[1], mx[2]), (mx[0], mx[1], mx[2]), (mn[0], mx[1], mx[2]),
-        ]
-        for c in corners:
-            verts.append((*c, 0.0, 1.0, 0.0, 0.0, 0.0))
-        for f in faces:
-            indices.extend([base + f[0], base + f[1], base + f[2]])
-    return verts, indices
+    return generate_lander_from_boxes(boxes)
 
 
 def generate_weapon() -> tuple[list, list]:
@@ -339,27 +336,31 @@ def generate_crate() -> tuple[list, list]:
     return generate_lander_from_boxes([((-0.45, 0.0, -0.45), (0.45, 0.9, 0.45))])
 
 
+def add_box(verts: list, indices: list, mn: tuple, mx: tuple) -> None:
+    x0, y0, z0 = mn
+    x1, y1, z1 = mx
+    faces = [
+        ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1), (0.0, 0.0, 1.0)),
+        ((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (0.0, 0.0, -1.0)),
+        ((x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (0.0, 1.0, 0.0)),
+        ((x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0), (0.0, -1.0, 0.0)),
+        ((x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (1.0, 0.0, 0.0)),
+        ((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0), (-1.0, 0.0, 0.0)),
+    ]
+    for face in faces:
+        corners = face[:4]
+        nx, ny, nz = face[4]
+        base = len(verts)
+        for px, py, pz in corners:
+            verts.append((px, py, pz, nx, ny, nz, 0.0, 0.0))
+        indices.extend([base, base + 1, base + 2, base, base + 2, base + 3])
+
+
 def generate_lander_from_boxes(boxes: list) -> tuple[list, list]:
     verts: list[tuple] = []
     indices: list[int] = []
-    faces = [
-        (0, 0, 1, 0, 1, 1, 1, 0, 1), (1, 0, 1, 1, 1, 1, 0, 0, 1),
-        (0, 0, 0, 1, 0, 0, 1, 1, 0), (0, 0, 0, 1, 1, 0, 0, 1, 0),
-        (0, 1, 0, 0, 1, 1, 1, 1, 1), (0, 1, 0, 1, 1, 1, 1, 1, 0),
-        (0, 0, 0, 0, 0, 1, 0, 1, 1), (0, 0, 0, 0, 1, 1, 0, 1, 0),
-        (1, 0, 0, 1, 1, 0, 1, 1, 1), (1, 0, 0, 1, 1, 1, 1, 0, 1),
-        (0, 0, 0, 1, 0, 0, 1, 0, 1), (0, 0, 0, 1, 0, 1, 0, 0, 1),
-    ]
-    for (mn, mx) in boxes:
-        base = len(verts)
-        corners = [
-            (mn[0], mn[1], mn[2]), (mx[0], mn[1], mn[2]), (mx[0], mx[1], mn[2]), (mn[0], mx[1], mn[2]),
-            (mn[0], mn[1], mx[2]), (mx[0], mn[1], mx[2]), (mx[0], mx[1], mx[2]), (mn[0], mx[1], mx[2]),
-        ]
-        for c in corners:
-            verts.append((*c, 0.0, 1.0, 0.0, 0.0, 0.0))
-        for f in faces:
-            indices.extend([base + f[0], base + f[1], base + f[2]])
+    for mn, mx in boxes:
+        add_box(verts, indices, mn, mx)
     return verts, indices
 
 
@@ -511,6 +512,155 @@ def generate_audio(item: dict, dry_run: bool) -> None:
     write_wav(ROOT / item["path"], item["profile"], item.get("duration", 0.1), dry_run)
 
 
+def parse_mtl_map(mtl_text: str) -> str | None:
+    for line in mtl_text.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[0] == "map_Kd":
+            return parts[1]
+    return None
+
+
+def triangulate_face(indices: list[int]) -> list[tuple[int, int, int]]:
+    if len(indices) < 3:
+        return []
+    tris: list[tuple[int, int, int]] = []
+    for i in range(1, len(indices) - 1):
+        tris.append((indices[0], indices[i], indices[i + 1]))
+    return tris
+
+
+def load_obj_mesh(obj_text: str) -> tuple[list[tuple], list[int]]:
+    positions: list[tuple[float, float, float]] = []
+    normals: list[tuple[float, float, float]] = []
+    uvs: list[tuple[float, float]] = []
+    verts: list[tuple] = []
+    indices: list[int] = []
+    vert_map: dict[tuple, int] = {}
+
+    def parse_idx(value: str, size: int) -> int:
+        idx = int(value)
+        if idx > 0:
+            return idx - 1
+        return size + idx
+
+    def get_vert(pi: int, ti: int | None, ni: int | None) -> int:
+        key = (pi, ti, ni)
+        if key in vert_map:
+            return vert_map[key]
+        px, py, pz = positions[pi]
+        if ni is not None and 0 <= ni < len(normals):
+            nx, ny, nz = normals[ni]
+        else:
+            nx, ny, nz = 0.0, 1.0, 0.0
+        u, v = uvs[ti] if ti is not None and 0 <= ti < len(uvs) else (0.0, 0.0)
+        vert_map[key] = len(verts)
+        verts.append((px, py, pz, nx, ny, nz, u, v))
+        return vert_map[key]
+
+    for raw in obj_text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        tag = parts[0]
+        if tag == "v" and len(parts) >= 4:
+            positions.append((float(parts[1]), float(parts[2]), float(parts[3])))
+        elif tag == "vn" and len(parts) >= 4:
+            normals.append((float(parts[1]), float(parts[2]), float(parts[3])))
+        elif tag == "vt" and len(parts) >= 3:
+            uvs.append((float(parts[1]), float(parts[2])))
+        elif tag == "f" and len(parts) >= 4:
+            face_idx: list[int] = []
+            for corner in parts[1:]:
+                chunks = corner.split("/")
+                pi = parse_idx(chunks[0], len(positions))
+                ti = parse_idx(chunks[1], len(uvs)) if len(chunks) > 1 and chunks[1] else None
+                ni = parse_idx(chunks[2], len(normals)) if len(chunks) > 2 and chunks[2] else None
+                face_idx.append(get_vert(pi, ti, ni))
+            for a, b, c in triangulate_face(face_idx):
+                indices.extend([a, b, c])
+
+    # Recompute smooth normals when OBJ had none
+    if not normals:
+        for i in range(0, len(indices), 3):
+            ia, ib, ic = indices[i], indices[i + 1], indices[i + 2]
+            ax, ay, az, *_ = verts[ia]
+            bx, by, bz, *_ = verts[ib]
+            cx, cy, cz, *_ = verts[ic]
+            ux, uy, uz = bx - ax, by - ay, bz - az
+            vx, vy, vz = cx - ax, cy - ay, cz - az
+            nx = uy * vz - uz * vy
+            ny = uz * vx - ux * vz
+            nz = ux * vy - uy * vx
+            length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+            nx, ny, nz = nx / length, ny / length, nz / length
+            for idx in (ia, ib, ic):
+                *rest, u, v = verts[idx]
+                verts[idx] = (rest[0], rest[1], rest[2], nx, ny, nz, u, v)
+
+    return verts, indices
+
+
+def convert_zip_obj(item: dict, dry_run: bool) -> None:
+    dest = ROOT / item["path"]
+    if dest.exists() and dest.stat().st_size > 0 and not dry_run:
+        log(f"  [skip] {dest.relative_to(ROOT)}")
+        return
+    if dry_run:
+        log(f"  [dry-run] zip_obj -> {dest.relative_to(ROOT)}")
+        return
+
+    req = urllib.request.Request(item["zip_url"], headers={"User-Agent": "Mozilla/5.0 MoonOps"})
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        zip_bytes = resp.read()
+
+    import zipfile
+    import io as io_mod
+
+    zf = zipfile.ZipFile(io_mod.BytesIO(zip_bytes))
+    obj_text = zf.read(item["obj_in_zip"]).decode("utf-8", errors="replace")
+    obj_dir = Path(item["obj_in_zip"]).parent
+
+    mtl_file = None
+    for line in obj_text.splitlines():
+        if line.startswith("mtllib "):
+            mtl_file = line.split()[1]
+            break
+
+    texture_name = None
+    if mtl_file:
+        mtl_zip = str(obj_dir / mtl_file).replace("\\", "/")
+        if mtl_zip in zf.namelist():
+            texture_name = parse_mtl_map(zf.read(mtl_zip).decode("utf-8", errors="replace"))
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    material = {"metallic": item.get("metallic", 0.35), "roughness": item.get("roughness", 0.45)}
+    if texture_name:
+        tex_candidates = [
+            str(obj_dir.parent / "Textures" / texture_name).replace("\\", "/"),
+            str(obj_dir / texture_name).replace("\\", "/"),
+            str(obj_dir / "Textures" / texture_name).replace("\\", "/"),
+        ]
+        for tex_zip_path in tex_candidates:
+            if tex_zip_path in zf.namelist():
+                tex_dest = dest.parent / Path(texture_name).name
+                tex_dest.write_bytes(zf.read(tex_zip_path))
+                material["albedo"] = tex_dest.name
+                break
+
+    verts, indices = load_obj_mesh(obj_text)
+    gltf, bin_data = build_gltf(verts, indices, material)
+    save_gltf(dest, gltf, bin_data, dry_run=False)
+    log(f"  [obj->gltf] {dest.relative_to(ROOT)} ({len(verts)} verts)")
+
+
+def download_cc0_asset(item: dict, dry_run: bool) -> None:
+    if item.get("source") == "zip_obj":
+        convert_zip_obj(item, dry_run)
+        return
+    download_url(item["url"], ROOT / item["path"], dry_run)
+
+
 def write_material(item: dict, dry_run: bool) -> None:
     path = ROOT / item["path"]
     tex_dir = Path(item["texture_dir"])
@@ -572,6 +722,13 @@ def main() -> int:
     for item in manifest.get("audio", []):
         log(f"[audio] {item['id']}")
         generate_audio(item, args.dry_run)
+
+    for item in manifest.get("downloads", []):
+        log(f"[downloads] {item['id']}")
+        try:
+            download_cc0_asset(item, args.dry_run)
+        except urllib.error.URLError as e:
+            log(f"  [erro] download CC0: {e}")
 
     log("\nConcluído. Verifique licenças CC0/CC-BY antes de distribuir.")
     return 0

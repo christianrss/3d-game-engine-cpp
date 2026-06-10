@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "description": "Assets Moon Ops — FPS lunar AAA blockout, áudio WAV, cobertura tática",
+  "version": 6,
+  "description": "Assets Moon Ops — modelos CC0 reais + terreno procedural",
   "textures": [
     {
       "id": "regolith_pbr",
@@ -36,6 +36,20 @@
       "texture_dir": "assets/textures/regolith_4k/",
       "metallic": 0.0,
       "roughness": 0.92
+    },
+    {
+      "id": "concrete_pbr",
+      "path": "assets/materials/concrete_pbr.json",
+      "texture_dir": "assets/textures/regolith_4k/",
+      "metallic": 0.05,
+      "roughness": 0.88
+    },
+    {
+      "id": "metal_pbr",
+      "path": "assets/materials/metal_pbr.json",
+      "texture_dir": "assets/textures/regolith_4k/",
+      "metallic": 0.78,
+      "roughness": 0.32
     }
   ],
   "audio": [
@@ -81,7 +95,7 @@
       "path": "assets/meshes/lunar_surface.gltf",
       "generator": "plane",
       "size": [400.0, 400.0],
-      "subdivisions": 96,
+      "subdivisions": 128,
       "material": "assets/materials/regolith_pbr.json",
       "license": "Procedural + CC0 regolith"
     },
@@ -156,6 +170,52 @@
       "path": "assets/meshes/comm_antenna.gltf",
       "generator": "antenna",
       "license": "Procedural dish antenna"
+    }
+  ],
+  "downloads": [
+    {
+      "id": "viewmodel_helmet",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb",
+      "path": "assets/meshes/cc0/damaged_helmet.glb",
+      "license": "CC0 — Khronos DamagedHelmet"
+    },
+    {
+      "id": "supply_crate_real",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BoxTextured/glTF-Binary/BoxTextured.glb",
+      "path": "assets/meshes/cc0/supply_crate.glb",
+      "license": "CC0 — Khronos BoxTextured"
+    },
+    {
+      "id": "relay_lantern",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Lantern/glTF-Binary/Lantern.glb",
+      "path": "assets/meshes/cc0/relay_lantern.glb",
+      "license": "CC0 — Khronos Lantern"
+    },
+    {
+      "id": "combat_boombox",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BoomBox/glTF-Binary/BoomBox.glb",
+      "path": "assets/meshes/cc0/combat_boombox.glb",
+      "license": "CC0 — Khronos BoomBox"
+    },
+    {
+      "id": "drone_challenger",
+      "source": "zip_obj",
+      "zip_url": "https://opengameart.org/sites/default/files/ultimate_spaceships_-_may_2021.zip",
+      "obj_in_zip": "Ultimate Spaceships - May 2021/Challenger/OBJ/Challenger.obj",
+      "path": "assets/meshes/cc0/challenger_drone.gltf",
+      "metallic": 0.55,
+      "roughness": 0.35,
+      "license": "CC0 — Quaternius Ultimate Spaceships (OpenGameArt)"
+    },
+    {
+      "id": "lander_bob",
+      "source": "zip_obj",
+      "zip_url": "https://opengameart.org/sites/default/files/ultimate_spaceships_-_may_2021.zip",
+      "obj_in_zip": "Ultimate Spaceships - May 2021/Bob/OBJ/Bob.obj",
+      "path": "assets/meshes/cc0/bob_lander.gltf",
+      "metallic": 0.5,
+      "roughness": 0.4,
+      "license": "CC0 — Quaternius Ultimate Spaceships (OpenGameArt)"
     }
   ]
 }

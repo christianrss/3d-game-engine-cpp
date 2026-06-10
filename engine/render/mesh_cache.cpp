@@ -11,13 +11,14 @@ namespace engine::render {
 
 namespace {
 
-std::string resolveUri(const std::filesystem::path& base, const std::string& uri) {
-    if (uri.empty()) return {};
-    std::filesystem::path path(uri);
-    if (!path.is_absolute() && path.string().rfind("assets/", 0) == 0) {
-        return path.lexically_normal().string();
+rhi::TexturePtr loadGltfImage(rhi::IDevice& device, const assets::GltfScene& scene, int imageIndex) {
+    if (imageIndex < 0 || imageIndex >= static_cast<int>(scene.images.size())) return {};
+    const assets::GltfImage& image = scene.images[imageIndex];
+    if (!image.filePath.empty()) return assets::loadTexture2D(device, image.filePath);
+    if (!image.rgba.empty()) {
+        return assets::uploadTextureRgba(device, image.width, image.height, image.rgba.data());
     }
-    return (base / uri).lexically_normal().string();
+    return {};
 }
 
 void applyDiskMaterial(rhi::IDevice& device, CachedMesh& result, const assets::DiskMaterial& mat) {
@@ -28,6 +29,154 @@ void applyDiskMaterial(rhi::IDevice& device, CachedMesh& result, const assets::D
     }
     result.metallic = mat.metallic;
     result.roughness = mat.roughness;
+}
+
+bool isRealAssetPath(const std::string& meshPath) {
+    return meshPath.find("/cc0/") != std::string::npos
+        || meshPath.find("\\cc0\\") != std::string::npos
+        || (meshPath.size() >= 4 && meshPath.ends_with(".glb"));
+}
+
+bool tryLoadAssetMesh(CachedMesh& result, rhi::IDevice& device, const std::string& meshPath) {
+    if (!isRealAssetPath(meshPath) || !std::filesystem::exists(meshPath)) return false;
+
+    const assets::GltfScene scene = assets::loadGltfScene(meshPath);
+    if (scene.meshes.empty()) return false;
+
+    std::vector<render::Vertex> vertices;
+    std::vector<uint32_t> indices;
+    const assets::GltfMesh* primary = nullptr;
+
+    for (const assets::GltfMesh& part : scene.meshes) {
+        if (part.vertices.empty()) continue;
+        if (!primary) primary = &part;
+        const uint32_t base = static_cast<uint32_t>(vertices.size());
+        vertices.insert(vertices.end(), part.vertices.begin(), part.vertices.end());
+        if (!part.indices.empty()) {
+            for (uint32_t idx : part.indices) indices.push_back(base + idx);
+        } else {
+            for (uint32_t i = 0; i < part.vertices.size(); ++i) indices.push_back(base + i);
+        }
+    }
+
+    if (vertices.size() < 24 || !primary) return false;
+
+    result.primitive = createMeshFromCpu(device, vertices, indices);
+    result.tint = primary->material.baseColor;
+    result.metallic = primary->material.metallic;
+    result.roughness = primary->material.roughness;
+
+    result.albedo = loadGltfImage(device, scene, primary->material.albedoImage);
+    result.normal = loadGltfImage(device, scene, primary->material.normalImage);
+    result.metallicRoughness = loadGltfImage(device, scene, primary->material.metallicRoughnessImage);
+
+    if (!result.albedo) {
+        result.albedo = createSolidTexture(
+            device,
+            static_cast<uint8_t>(primary->material.baseColor.x * 255.0f),
+            static_cast<uint8_t>(primary->material.baseColor.y * 255.0f),
+            static_cast<uint8_t>(primary->material.baseColor.z * 255.0f));
+    }
+    if (!result.normal) result.normal = createSolidTexture(device, 128, 128, 255);
+    if (!result.metallicRoughness) result.metallicRoughness = createSolidTexture(device, 0, 255, 0);
+    core::Log::info("MeshCache: CC0/real glTF '{}' ({} verts)", meshPath, vertices.size());
+    return true;
+}
+
+bool loadProceduralMesh(CachedMesh& result, rhi::IDevice& device, const std::string& meshPath) {
+    if (meshPath.find("lunar_surface") != std::string::npos) {
+        result.primitive = createPlane(device, 400.0f, 400.0f, 80);
+        return true;
+    }
+    if (meshPath.find("lunar_lander") != std::string::npos) {
+        result.primitive = createLanderProxy(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 180, 180, 190);
+        result.metallic = 0.6f;
+        result.roughness = 0.35f;
+        return true;
+    }
+    if (meshPath.find("earth") != std::string::npos) {
+        result.primitive = createSphere(device, 1.0f, 32, 24);
+        if (!result.albedo) {
+            result.albedo = assets::loadTexture2D(device, "assets/textures/earth_2k.jpg");
+        }
+        result.roughness = 0.6f;
+        return true;
+    }
+    if (meshPath.find("fps_arm") != std::string::npos) {
+        result.primitive = createFpsArmWeapon(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 155, 162, 172);
+        result.metallic = 0.45f;
+        result.roughness = 0.32f;
+        return true;
+    }
+    if (meshPath.find("laser_rifle") != std::string::npos) {
+        result.primitive = createLaserRifle(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 35, 40, 48);
+        result.metallic = 0.7f;
+        result.roughness = 0.25f;
+        return true;
+    }
+    if (meshPath.find("laser_bolt") != std::string::npos) {
+        result.primitive = createLaserBolt(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 80, 255, 255);
+        return true;
+    }
+    if (meshPath.find("drone") != std::string::npos) {
+        result.primitive = createHostileDrone(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 180, 55, 48);
+        result.metallic = 0.65f;
+        result.roughness = 0.28f;
+        return true;
+    }
+    if (meshPath.find("rock_boulder") != std::string::npos) {
+        result.primitive = createRockBoulder(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 95, 88, 82);
+        result.metallic = 0.05f;
+        result.roughness = 0.88f;
+        return true;
+    }
+    if (meshPath.find("relay_tower") != std::string::npos) {
+        result.primitive = createRelayTower(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 160, 165, 175);
+        result.metallic = 0.7f;
+        result.roughness = 0.38f;
+        return true;
+    }
+    if (meshPath.find("comm_antenna") != std::string::npos) {
+        result.primitive = createRelayTower(device);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 150, 158, 168);
+        result.metallic = 0.72f;
+        result.roughness = 0.35f;
+        return true;
+    }
+    if (meshPath.find("combat_bunker") != std::string::npos) {
+        result.primitive = createCube(device, 5.6f);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 108, 112, 118);
+        result.metallic = 0.12f;
+        result.roughness = 0.82f;
+        return true;
+    }
+    if (meshPath.find("concrete_barrier") != std::string::npos) {
+        result.primitive = createCube(device, 2.2f);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 138, 142, 148);
+        result.metallic = 0.08f;
+        result.roughness = 0.78f;
+        return true;
+    }
+    if (meshPath.find("supply_crate") != std::string::npos) {
+        result.primitive = createCube(device, 0.9f);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 120, 130, 95);
+        result.metallic = 0.2f;
+        result.roughness = 0.65f;
+        return true;
+    }
+    if (meshPath.find("projectile") != std::string::npos) {
+        result.primitive = createSphere(device, 0.12f, 8, 6);
+        if (!result.albedo) result.albedo = createSolidTexture(device, 80, 255, 255);
+        return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -57,107 +206,28 @@ void MeshCache::ensureDefaultTextures(CachedMesh& result) {
 CachedMesh MeshCache::loadOrFallback(const std::string& meshPath, const std::string& materialPath) {
     CachedMesh result;
 
-    if (!materialPath.empty() && std::filesystem::exists(materialPath)) {
+    const bool useDiskMaterial = !materialPath.empty() && std::filesystem::exists(materialPath)
+                              && meshPath.find("/cc0/") == std::string::npos
+                              && meshPath.find("\\cc0\\") == std::string::npos;
+
+    if (useDiskMaterial) {
         applyDiskMaterial(m_device, result, assets::loadMaterialJson(materialPath));
     }
 
-    if (std::filesystem::exists(meshPath)) {
-        const assets::GltfScene scene = assets::loadGltfScene(meshPath);
-        if (!scene.meshes.empty() && !scene.meshes.front().vertices.empty()) {
-            const assets::GltfMesh& mesh = scene.meshes.front();
-            const auto base = std::filesystem::path(meshPath).parent_path();
-
-            std::vector<uint32_t> indices = mesh.indices;
-            if (indices.empty()) {
-                indices.resize(mesh.vertices.size());
-                for (uint32_t i = 0; i < indices.size(); ++i) indices[i] = i;
-            }
-            result.primitive = createMeshFromCpu(m_device, mesh.vertices, indices);
-            result.tint = mesh.material.baseColor;
-            result.metallic = mesh.material.metallic;
-            result.roughness = mesh.material.roughness;
-
-            if (!result.albedo) {
-                const std::string albedoPath = resolveUri(base, mesh.material.albedoTexture);
-                if (!albedoPath.empty()) result.albedo = assets::loadTexture2D(m_device, albedoPath);
-            }
-            {
-                const std::string normalPath = resolveUri(base, mesh.material.normalTexture);
-                if (!normalPath.empty()) result.normal = assets::loadTexture2D(m_device, normalPath);
-            }
-            {
-                const std::string mrPath = resolveUri(base, mesh.material.metallicRoughnessTexture);
-                if (!mrPath.empty()) result.metallicRoughness = assets::loadTexture2D(m_device, mrPath);
-            }
-            if (!result.albedo) {
-                result.albedo = createSolidTexture(
-                    m_device,
-                    static_cast<uint8_t>(mesh.material.baseColor.x * 255.0f),
-                    static_cast<uint8_t>(mesh.material.baseColor.y * 255.0f),
-                    static_cast<uint8_t>(mesh.material.baseColor.z * 255.0f));
-            }
-            ensureDefaultTextures(result);
-            core::Log::info("MeshCache: glTF PBR '{}'", meshPath);
-            return result;
-        }
+    if (tryLoadAssetMesh(result, m_device, meshPath)) {
+        return result;
     }
 
-    if (meshPath.find("lunar_surface") != std::string::npos) {
-        result.primitive = createPlane(m_device, 400.0f, 400.0f, 48);
-    } else if (meshPath.find("lunar_lander") != std::string::npos) {
-        result.primitive = createLanderProxy(m_device);
-        result.albedo = createSolidTexture(m_device, 180, 180, 190);
-        result.metallic = 0.6f;
-        result.roughness = 0.35f;
-    } else if (meshPath.find("earth") != std::string::npos) {
-        result.primitive = createSphere(m_device, 1.0f, 24, 16);
-        result.albedo = assets::loadTexture2D(m_device, "assets/textures/earth_2k.jpg");
-        result.roughness = 0.6f;
-    } else if (meshPath.find("fps_arm") != std::string::npos) {
-        result.primitive = createFpsArmWeapon(m_device);
-        result.albedo = createSolidTexture(m_device, 140, 148, 158);
-        result.metallic = 0.35f;
-        result.roughness = 0.45f;
-    } else if (meshPath.find("laser_rifle") != std::string::npos) {
-        result.primitive = createLaserRifle(m_device);
-        result.albedo = createSolidTexture(m_device, 35, 40, 48);
-        result.metallic = 0.7f;
-        result.roughness = 0.25f;
-    } else if (meshPath.find("laser_bolt") != std::string::npos) {
-        result.primitive = createLaserBolt(m_device);
-        result.albedo = createSolidTexture(m_device, 80, 255, 255);
-        result.metallic = 0.0f;
-        result.roughness = 0.0f;
-    } else if (meshPath.find("drone") != std::string::npos) {
-        result.primitive = createHostileDrone(m_device);
-        result.albedo = createSolidTexture(m_device, 140, 45, 42);
-        result.metallic = 0.65f;
-        result.roughness = 0.32f;
-    } else if (meshPath.find("rock_boulder") != std::string::npos) {
-        result.primitive = createRockBoulder(m_device);
-        result.albedo = createSolidTexture(m_device, 95, 88, 82);
-        result.metallic = 0.05f;
-        result.roughness = 0.88f;
-    } else if (meshPath.find("relay_tower") != std::string::npos) {
-        result.primitive = createRelayTower(m_device);
-        result.albedo = createSolidTexture(m_device, 160, 165, 175);
-        result.metallic = 0.7f;
-        result.roughness = 0.38f;
-    } else if (meshPath.find("supply_crate") != std::string::npos) {
-        result.primitive = createCube(m_device, 0.9f);
-        result.albedo = createSolidTexture(m_device, 120, 130, 95);
-        result.metallic = 0.2f;
-        result.roughness = 0.65f;
-    } else if (meshPath.find("projectile") != std::string::npos) {
-        result.primitive = createSphere(m_device, 0.12f, 8, 6);
-        result.albedo = createSolidTexture(m_device, 80, 255, 255);
-    } else {
-        result.primitive = createCube(m_device, 1.0f);
-        result.albedo = createCheckerTexture(m_device, 64);
+    if (loadProceduralMesh(result, m_device, meshPath)) {
+        ensureDefaultTextures(result);
+        core::Log::info("MeshCache: procedural '{}'", meshPath);
+        return result;
     }
 
+    result.primitive = createCube(m_device, 1.0f);
+    result.albedo = createCheckerTexture(m_device, 64);
     ensureDefaultTextures(result);
-    core::Log::info("MeshCache: fallback '{}'", meshPath);
+    core::Log::info("MeshCache: fallback cube '{}'", meshPath);
     return result;
 }
 

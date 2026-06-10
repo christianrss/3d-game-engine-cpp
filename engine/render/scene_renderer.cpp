@@ -38,7 +38,8 @@ struct MaterialUBO {
     math::Vec4 tint;
     float metallic;
     float roughness;
-    math::Vec2 pad{0.0f};
+    float emissive;
+    float pad{0.0f};
 };
 
 struct ShadowDrawUBO {
@@ -134,7 +135,7 @@ void SceneRenderer::setLighting(const math::Vec3& sunDir, const math::Vec3& sunC
 
 void SceneRenderer::drawMesh(const CachedMesh& mesh, const math::Mat4& model, const math::Mat4& viewProjection,
                              const math::Vec3& cameraPos, float time, SceneRenderPass pass,
-                             const math::Vec4& tint, float metallic, float roughness) {
+                             const math::Vec4& tint, float metallic, float roughness, float emissive) {
     FrameUBO frame{};
     frame.viewProjection = viewProjection;
     frame.model = model;
@@ -147,7 +148,7 @@ void SceneRenderer::drawMesh(const CachedMesh& mesh, const math::Mat4& model, co
     frame.ambient = m_ambient;
     m_frameUbo->upload(&frame, sizeof(frame));
 
-    MaterialUBO material{tint, metallic, roughness};
+    MaterialUBO material{tint, metallic, roughness, emissive, 0.0f};
     m_materialUbo->upload(&material, sizeof(material));
 
     auto& cmd = m_device.commandBuffer();
@@ -172,20 +173,23 @@ void SceneRenderer::drawWorld(const ecs::World& world, const math::Mat4& viewPro
         const auto* meshComp = meshes.get(id);
         const auto* transform = transforms.get(id);
         if (!meshComp || !transform) continue;
-        if (meshComp->meshPath.find("fps_arm") != std::string::npos) continue;
+        if (meshComp->meshPath.find("fps_arm") != std::string::npos
+            || meshComp->meshPath.find("damaged_helmet") != std::string::npos) continue;
 
         const CachedMesh& mesh = m_cache.get(meshComp->meshPath, meshComp->materialPath);
         math::Vec4 tint = mesh.tint;
         float metallic = mesh.metallic;
         float roughness = mesh.roughness;
+        float emissive = 0.0f;
         if (enemies.get(id)) {
             const float pulse = 0.85f + 0.15f * std::sin(time * 6.0f);
-            tint = {2.2f * pulse, 0.45f * pulse, 0.28f * pulse, 1.0f};
-            metallic = 0.45f;
-            roughness = 0.22f;
+            tint = {1.4f * pulse, 0.35f * pulse, 0.15f * pulse, 1.0f};
+            metallic = 0.55f;
+            roughness = 0.18f;
+            emissive = 5.0f * pulse;
         }
         drawMesh(mesh, transform->world.matrix(), viewProjection, camera.position, time, pass,
-                 tint, metallic, roughness);
+                 tint, metallic, roughness, emissive);
     }
 }
 
@@ -271,7 +275,8 @@ void SceneRenderer::drawWorldShadow(const ecs::World& world, const math::Mat4& l
         const auto* meshComp = meshes.get(id);
         const auto* transform = transforms.get(id);
         if (!meshComp || !transform) continue;
-        if (meshComp->meshPath.find("fps_arm") != std::string::npos) continue;
+        if (meshComp->meshPath.find("fps_arm") != std::string::npos
+            || meshComp->meshPath.find("damaged_helmet") != std::string::npos) continue;
         if (meshComp->meshPath.find("earth") != std::string::npos) continue;
 
         const CachedMesh& mesh = m_cache.get(meshComp->meshPath, meshComp->materialPath);
@@ -293,9 +298,10 @@ void SceneRenderer::drawViewModel(const ecs::World& world, ecs::Entity player,
     if (!viewmodel) return;
 
     const CachedMesh& laserMesh = m_cache.get(viewmodel->meshPath);
-    const math::Vec4 laserTint{0.75f, 0.82f, 0.9f, 1.0f};
-    constexpr float laserMetallic = 0.55f;
-    constexpr float laserRoughness = 0.28f;
+    const math::Vec4 laserTint{0.82f, 0.88f, 0.95f, 1.0f};
+    constexpr float laserMetallic = 0.6f;
+    constexpr float laserRoughness = 0.22f;
+    constexpr float laserEmissive = 0.35f;
 
     const float bobPhase = ctrl ? ctrl->bobPhase : time;
     const bool moving = ctrl && ctrl->isMoving;
@@ -315,9 +321,12 @@ void SceneRenderer::drawViewModel(const ecs::World& world, ecs::Entity player,
     vm.rotation = glm::angleAxis(camera.yaw + animRot.y, math::Vec3(0.0f, 1.0f, 0.0f))
                 * glm::angleAxis(camera.pitch + viewmodel->recoilKick * 0.08f + animRot.x, math::Vec3(1.0f, 0.0f, 0.0f))
                 * glm::angleAxis(animRot.z, math::Vec3(0.0f, 0.0f, 1.0f));
-    vm.scale = {1.0f, 1.0f, 1.0f};
+    const bool isHelmet = viewmodel->meshPath.find("damaged_helmet") != std::string::npos;
+    vm.scale = isHelmet ? math::Vec3{0.13f, 0.13f, 0.13f} : math::Vec3{1.0f, 1.0f, 1.0f};
+    const math::Vec4 vmTint = isHelmet ? math::Vec4{0.95f, 0.97f, 1.0f, 1.0f} : laserTint;
+    const float vmEmissive = isHelmet ? 0.15f : laserEmissive;
     drawMesh(laserMesh, vm.matrix(), viewProjection, camera.position, time, SceneRenderPass::Forward,
-             laserTint, laserMetallic, laserRoughness);
+             vmTint, laserMetallic, laserRoughness, vmEmissive);
 }
 
 } // namespace engine::render

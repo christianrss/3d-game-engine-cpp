@@ -172,7 +172,7 @@ void PostProcessChain::apply(const PostSettings& settings) {
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
 
-    PostUBO extract{0.7f, 1.0f, {0, 0}};
+    PostUBO extract{0.55f, 1.2f, {0, 0}};
     m_postUbo->upload(&extract, sizeof(extract));
     glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(m_bloomFbo));
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
@@ -199,6 +199,22 @@ void PostProcessChain::apply(const PostSettings& settings) {
                            static_cast<GLuint>(m_bloomA->nativeHandle()), 0);
     cmd.bindTexture(0, *m_bloomB);
     cmd.draw(3, 0, 0);
+
+    for (int pass = 0; pass < 2; ++pass) {
+        blurH = {{1.0f / bw, 0.0f}, {0, 0}};
+        m_blurUbo->upload(&blurH, sizeof(blurH));
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                                 static_cast<GLuint>(m_bloomB->nativeHandle()), 0);
+        cmd.bindTexture(0, *m_bloomA);
+        cmd.draw(3, 0, 0);
+
+        blurV = {{0.0f, 1.0f / bh}, {0, 0}};
+        m_blurUbo->upload(&blurV, sizeof(blurV));
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                             static_cast<GLuint>(m_bloomA->nativeHandle()), 0);
+        cmd.bindTexture(0, *m_bloomB);
+        cmd.draw(3, 0, 0);
+    }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDrawBuffer(GL_BACK);

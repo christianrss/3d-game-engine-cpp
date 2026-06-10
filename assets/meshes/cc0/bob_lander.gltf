@@ -1,0 +1,108 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "MoonOps download_assets.py"
+  },
+  "buffers": [
+    {
+      "byteLength": 51960,
+      "uri": "bob_lander.bin"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 40704,
+      "byteStride": 32,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 40704,
+      "byteLength": 11256,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1272,
+      "type": "VEC3",
+      "byteOffset": 0,
+      "min": [
+        -200,
+        -1,
+        -200
+      ],
+      "max": [
+        200,
+        2,
+        200
+      ]
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1272,
+      "type": "VEC3",
+      "byteOffset": 12
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1272,
+      "type": "VEC2",
+      "byteOffset": 24
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5125,
+      "count": 2814,
+      "type": "SCALAR"
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 0.5,
+        "roughnessFactor": 0.4
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0
+}

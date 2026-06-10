@@ -8,7 +8,21 @@
 #include <cmath>
 #include <cstddef>
 
+#include <glm/gtc/quaternion.hpp>
+
 namespace game::moon {
+
+namespace cc0 {
+constexpr const char* kViewmodel = "assets/meshes/cc0/damaged_helmet.glb";
+constexpr const char* kDrone = "assets/meshes/cc0/challenger_drone.gltf";
+constexpr const char* kLander = "assets/meshes/cc0/bob_lander.gltf";
+constexpr const char* kCrate = "assets/meshes/cc0/supply_crate.glb";
+constexpr const char* kLantern = "assets/meshes/cc0/relay_lantern.glb";
+constexpr const char* kBunker = "assets/meshes/cc0/combat_boombox.glb";
+constexpr const char* kSurface = "assets/meshes/lunar_surface.gltf";
+constexpr const char* kEarth = "assets/meshes/earth.gltf";
+constexpr const char* kRock = "assets/meshes/rock_boulder.gltf";
+} // namespace cc0
 
 namespace ecs = engine::ecs;
 namespace physics = engine::physics;
@@ -18,23 +32,31 @@ namespace core = engine::core;
 namespace {
 
 void spawnProp(engine::ecs::World& world, const std::string& meshPath, const math::Vec3& pos,
-               const math::Vec3& scale = {1.0f, 1.0f, 1.0f}) {
+               const math::Vec3& scale = {1.0f, 1.0f, 1.0f},
+               const std::string& materialPath = {}) {
     const ecs::Entity prop = world.create();
     world.addComponent<ecs::TransformComponent>(prop, ecs::TransformComponent{
         .world = {.position = pos, .scale = scale},
     });
-    world.addComponent<ecs::MeshComponent>(prop, ecs::MeshComponent{.meshPath = meshPath});
+    world.addComponent<ecs::MeshComponent>(prop, ecs::MeshComponent{
+        .meshPath = meshPath,
+        .materialPath = materialPath,
+    });
 }
 
 void spawnDrone(engine::ecs::World& world, const math::Vec3& patrolCenter, float patrolRadius,
-                float hoverHeight = 1.6f) {
+                float hoverHeight = 4.0f) {
     const ecs::Entity drone = world.create();
-    const float y = math::sampleTerrainHeight(patrolCenter.x, patrolCenter.z) + hoverHeight + 0.6f;
+    const float y = math::sampleTerrainHeight(patrolCenter.x, patrolCenter.z) + hoverHeight;
     world.addComponent<ecs::TransformComponent>(drone, ecs::TransformComponent{
-        .world = {.position = {patrolCenter.x, y, patrolCenter.z}, .scale = {2.2f, 2.2f, 2.2f}},
+        .world = {
+            .position = {patrolCenter.x, y, patrolCenter.z},
+            .rotation = glm::angleAxis(math::radians(-90.0f), math::Vec3(0.0f, 1.0f, 0.0f)),
+            .scale = {1.6f, 1.6f, 1.6f},
+        },
     });
     world.addComponent<ecs::MeshComponent>(drone, ecs::MeshComponent{
-        .meshPath = "assets/meshes/hostile_drone.gltf",
+        .meshPath = cc0::kDrone,
     });
     world.addComponent<ecs::TargetComponent>(drone, ecs::TargetComponent{.health = 100.0f, .maxHealth = 100.0f});
     world.addComponent<ecs::DroneComponent>(drone, ecs::DroneComponent{
@@ -47,9 +69,10 @@ void spawnDrone(engine::ecs::World& world, const math::Vec3& patrolCenter, float
 }
 
 void spawnCover(engine::ecs::World& world, const std::string& meshPath, float x, float z,
-                const math::Vec3& scale = {1.0f, 1.0f, 1.0f}, float yOffset = 0.0f) {
+                const math::Vec3& scale = {1.0f, 1.0f, 1.0f}, float yOffset = 0.0f,
+                const std::string& materialPath = {}) {
     const float y = math::sampleTerrainHeight(x, z) + yOffset;
-    spawnProp(world, meshPath, {x, y, z}, scale);
+    spawnProp(world, meshPath, {x, y, z}, scale, materialPath);
 }
 
 } // namespace
@@ -79,7 +102,7 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
         .world = {.position = {0.0f, -0.02f, 0.0f}},
     });
     world.addComponent<ecs::MeshComponent>(ctx.moonSurface, ecs::MeshComponent{
-        .meshPath = "assets/meshes/lunar_surface.gltf",
+        .meshPath = cc0::kSurface,
         .materialPath = "assets/materials/regolith_pbr.json",
     });
 
@@ -108,7 +131,7 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
     });
     world.addComponent<ecs::WeaponComponent>(ctx.player, ecs::WeaponComponent{.isLaser = true});
     world.addComponent<ecs::ViewModelComponent>(ctx.player, ecs::ViewModelComponent{
-        .meshPath = "assets/meshes/fps_arm_weapon.gltf",
+        .meshPath = cc0::kViewmodel,
         .animationIdle = "idle_low_g",
         .animationFire = "laser_fire",
         .animationReload = "reload",
@@ -127,18 +150,22 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
     // --- Zona Alpha: LZ de pouso (spawn + lander) ---
     ctx.lander = world.create();
     world.addComponent<ecs::TransformComponent>(ctx.lander, ecs::TransformComponent{
-        .world = {.position = {14.0f, math::sampleTerrainHeight(14.0f, 6.0f) + 1.0f, 6.0f}},
+        .world = {
+            .position = {14.0f, math::sampleTerrainHeight(14.0f, 6.0f) + 1.0f, 6.0f},
+            .rotation = glm::angleAxis(math::radians(35.0f), math::Vec3(0.0f, 1.0f, 0.0f)),
+            .scale = {0.55f, 0.55f, 0.55f},
+        },
     });
     world.addComponent<ecs::MeshComponent>(ctx.lander, ecs::MeshComponent{
-        .meshPath = "assets/meshes/lunar_lander.gltf",
+        .meshPath = cc0::kLander,
     });
     world.addComponent<ecs::VehicleComponent>(ctx.lander);
 
-    spawnCover(world, "assets/meshes/supply_crate.gltf", 10.0f, 10.0f);
-    spawnCover(world, "assets/meshes/supply_crate.gltf", -8.0f, 12.0f, {0.9f, 0.9f, 0.9f});
-    spawnCover(world, "assets/meshes/supply_crate.gltf", 6.0f, 18.0f, {1.1f, 1.1f, 1.1f});
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -5.0f, 8.0f, {1.0f, 1.0f, 1.0f});
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", 5.0f, 8.0f, {1.0f, 1.0f, 1.0f});
+    spawnCover(world, cc0::kCrate, 10.0f, 10.0f, {1.4f, 1.4f, 1.4f});
+    spawnCover(world, cc0::kCrate, -8.0f, 12.0f, {1.2f, 1.2f, 1.2f});
+    spawnCover(world, cc0::kCrate, 6.0f, 18.0f, {1.5f, 1.5f, 1.5f});
+    spawnCover(world, cc0::kCrate, -5.0f, 8.0f, {2.8f, 1.2f, 0.9f});
+    spawnCover(world, cc0::kCrate, 5.0f, 8.0f, {2.8f, 1.2f, 0.9f});
 
     ctx.earthOrbit = world.create();
     world.addComponent<ecs::TransformComponent>(ctx.earthOrbit, ecs::TransformComponent{
@@ -154,32 +181,32 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
         },
     });
     world.addComponent<ecs::MeshComponent>(ctx.earthOrbit, ecs::MeshComponent{
-        .meshPath = "assets/meshes/earth.gltf",
+        .meshPath = cc0::kEarth,
     });
 
     // --- Zona Bravo: corredor de combate com cobertura tática ---
-    spawnCover(world, "assets/meshes/combat_bunker.gltf", -12.0f, -8.0f, {1.0f, 1.0f, 1.0f});
-    spawnCover(world, "assets/meshes/combat_bunker.gltf", 12.0f, -22.0f, {1.0f, 1.0f, 1.0f});
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -6.0f, -2.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", 6.0f, -6.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -8.0f, -14.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", 8.0f, -18.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", 0.0f, -26.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -10.0f, -32.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", 10.0f, -36.0f);
-    spawnCover(world, "assets/meshes/supply_crate.gltf", -4.0f, -10.0f);
-    spawnCover(world, "assets/meshes/supply_crate.gltf", 4.0f, -20.0f, {1.2f, 1.2f, 1.2f});
-    spawnCover(world, "assets/meshes/supply_crate.gltf", -14.0f, -28.0f, {0.85f, 0.85f, 0.85f});
-    spawnCover(world, "assets/meshes/supply_crate.gltf", 14.0f, -30.0f);
+    spawnCover(world, cc0::kBunker, -12.0f, -8.0f, {1.2f, 1.2f, 1.2f});
+    spawnCover(world, cc0::kBunker, 12.0f, -22.0f, {1.2f, 1.2f, 1.2f});
+    spawnCover(world, cc0::kCrate, -6.0f, -2.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, 6.0f, -6.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, -8.0f, -14.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, 8.0f, -18.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, 0.0f, -26.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, -10.0f, -32.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, 10.0f, -36.0f, {2.6f, 1.1f, 0.9f});
+    spawnCover(world, cc0::kCrate, -4.0f, -10.0f, {1.4f, 1.4f, 1.4f});
+    spawnCover(world, cc0::kCrate, 4.0f, -20.0f, {1.5f, 1.5f, 1.5f});
+    spawnCover(world, cc0::kCrate, -14.0f, -28.0f, {1.2f, 1.2f, 1.2f});
+    spawnCover(world, cc0::kCrate, 14.0f, -30.0f, {1.4f, 1.4f, 1.4f});
 
     // --- Zona Charlie: relay + antena (objetivo final) ---
     const math::Vec3 relayPos{-38.0f, math::sampleTerrainHeight(-38.0f, 28.0f), 28.0f};
-    spawnProp(world, "assets/meshes/relay_tower.gltf", relayPos, {1.0f, 1.0f, 1.0f});
-    spawnCover(world, "assets/meshes/comm_antenna.gltf", -32.0f, 22.0f, {1.0f, 1.0f, 1.0f});
-    spawnCover(world, "assets/meshes/combat_bunker.gltf", -44.0f, 32.0f, {0.9f, 0.9f, 0.9f});
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -30.0f, 30.0f);
-    spawnCover(world, "assets/meshes/concrete_barrier.gltf", -46.0f, 24.0f);
-    spawnCover(world, "assets/meshes/supply_crate.gltf", -36.0f, 34.0f);
+    spawnProp(world, cc0::kLantern, relayPos, {2.2f, 2.2f, 2.2f});
+    spawnCover(world, cc0::kLantern, -32.0f, 22.0f, {1.8f, 1.8f, 1.8f});
+    spawnCover(world, cc0::kBunker, -44.0f, 32.0f, {1.1f, 1.1f, 1.1f});
+    spawnCover(world, cc0::kCrate, -30.0f, 30.0f, {2.4f, 1.0f, 0.9f});
+    spawnCover(world, cc0::kCrate, -46.0f, 24.0f, {2.4f, 1.0f, 0.9f});
+    spawnCover(world, cc0::kCrate, -36.0f, 34.0f, {1.4f, 1.4f, 1.4f});
 
     const math::Vec3 rockSpots[] = {
         {12.0f, 0.0f, 18.0f}, {-14.0f, 0.0f, 8.0f}, {30.0f, 0.0f, 5.0f}, {-28.0f, 0.0f, -12.0f},
@@ -192,18 +219,18 @@ void setupMoonScene(engine::ecs::World& world, engine::physics::PhysicsWorld& ph
         const math::Vec3& spot = rockSpots[i];
         const float scale = 0.7f + static_cast<float>(i % 5) * 0.22f;
         const float y = math::sampleTerrainHeight(spot.x, spot.z) + 0.25f * scale;
-        spawnProp(world, "assets/meshes/rock_boulder.gltf", {spot.x, y, spot.z}, {scale, scale * 0.7f, scale});
+        spawnProp(world, cc0::kRock, {spot.x, y, spot.z}, {scale, scale * 0.7f, scale});
     }
 
     // Drones por zona: Alpha(2) + Bravo(3) + Charlie(3) = 8
-    spawnDrone(world, {10.0f, 0.0f, 2.0f}, 6.0f, 1.4f);
-    spawnDrone(world, {-12.0f, 0.0f, 4.0f}, 7.0f, 1.5f);
-    spawnDrone(world, {0.0f, 0.0f, -16.0f}, 9.0f, 2.0f);
-    spawnDrone(world, {-18.0f, 0.0f, -24.0f}, 8.0f, 1.8f);
-    spawnDrone(world, {16.0f, 0.0f, -30.0f}, 8.5f, 2.2f);
-    spawnDrone(world, {-38.0f, 0.0f, 20.0f}, 10.0f, 2.4f);
-    spawnDrone(world, {-28.0f, 0.0f, 34.0f}, 9.0f, 2.0f);
-    spawnDrone(world, {-48.0f, 0.0f, 26.0f}, 8.0f, 2.6f);
+    spawnDrone(world, {10.0f, 0.0f, 2.0f}, 6.0f, 5.0f);
+    spawnDrone(world, {-12.0f, 0.0f, 4.0f}, 7.0f, 5.5f);
+    spawnDrone(world, {0.0f, 0.0f, -16.0f}, 9.0f, 6.0f);
+    spawnDrone(world, {-18.0f, 0.0f, -24.0f}, 8.0f, 5.5f);
+    spawnDrone(world, {16.0f, 0.0f, -30.0f}, 8.5f, 6.5f);
+    spawnDrone(world, {-38.0f, 0.0f, 20.0f}, 10.0f, 7.0f);
+    spawnDrone(world, {-28.0f, 0.0f, 34.0f}, 9.0f, 6.0f);
+    spawnDrone(world, {-48.0f, 0.0f, 26.0f}, 8.0f, 7.5f);
 
     camera.position = {kSpawnX, spawnY + 1.7f, kSpawnZ};
     camera.yaw = -math::radians(90.0f);

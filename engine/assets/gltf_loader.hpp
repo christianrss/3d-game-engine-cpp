@@ -11,13 +11,20 @@
 
 namespace engine::assets {
 
+struct GltfImage {
+    int width = 0;
+    int height = 0;
+    std::vector<uint8_t> rgba;
+    std::string filePath;
+};
+
 struct PbrMaterial {
     math::Vec4 baseColor{1.0f};
     float metallic = 0.0f;
     float roughness = 1.0f;
-    std::string albedoTexture;
-    std::string normalTexture;
-    std::string metallicRoughnessTexture;
+    int albedoImage = -1;
+    int normalImage = -1;
+    int metallicRoughnessImage = -1;
 };
 
 struct GltfMesh {
@@ -29,7 +36,7 @@ struct GltfMesh {
 
 struct GltfScene {
     std::vector<GltfMesh> meshes;
-    std::vector<std::string> textures;
+    std::vector<GltfImage> images;
 };
 
 /// Carrega cena glTF do disco. Retorna cena vazia se falhar (log de erro).

@@ -36,7 +36,7 @@ public:
 private:
     void drawMesh(const CachedMesh& mesh, const math::Mat4& model, const math::Mat4& viewProjection,
                   const math::Vec3& cameraPos, float time, SceneRenderPass pass,
-                  const math::Vec4& tint, float metallic, float roughness);
+                  const math::Vec4& tint, float metallic, float roughness, float emissive = 0.0f);
 
     rhi::IDevice& m_device;
     MeshCache m_cache;
