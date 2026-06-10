@@ -7,10 +7,12 @@ import argparse
 import base64
 import json
 import math
+import random
 import struct
 import sys
 import urllib.error
 import urllib.request
+import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,7 +128,11 @@ def generate_plane(size_x: float, size_z: float, subdivisions: int) -> tuple[lis
             v = z / subdivisions
             px = -half_x + u * size_x
             pz = -half_z + v * size_z
-            noise = math.sin(px * 0.08) * math.cos(pz * 0.06) * 0.4
+            noise = (
+                math.sin(px * 0.12) * math.cos(pz * 0.10) * 0.45
+                + math.sin(px * 0.31 + 1.1) * math.cos(pz * 0.27 + 0.4) * 0.18
+                + math.sin(px * 0.07) * math.sin(pz * 0.09) * 0.12
+            )
             verts.append((px, noise, pz, 0.0, 1.0, 0.0, u * 16.0, v * 16.0))
     for z in range(subdivisions):
         for x in range(subdivisions):
@@ -213,6 +219,124 @@ def generate_weapon() -> tuple[list, list]:
         ((-0.03, -0.03, -0.35), (0.03, 0.03, -0.2)),
     ]
     return generate_lander_from_boxes(boxes)
+
+
+def generate_laser_weapon() -> tuple[list, list]:
+    boxes = [
+        ((0.01, -0.19, -0.1), (0.13, 0.17, 0.06)),
+        ((0.03, -0.41, -0.05), (0.13, -0.31, 0.04)),
+        ((0.0, -0.11, -0.58), (0.44, -0.01, -0.34)),
+        ((0.44, -0.1, -0.59), (0.58, -0.0, -0.33)),
+        ((0.58, -0.08, -0.59), (0.64, -0.0, -0.33)),
+        ((0.22, -0.06, -0.42), (0.27, -0.01, -0.24)),
+        ((0.1, -0.07, -0.22), (0.15, -0.0, -0.17)),
+        ((0.29, -0.05, -0.54), (0.39, -0.01, -0.52)),
+        ((0.14, 0.0, -0.36), (0.18, 0.03, -0.24)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_drone() -> tuple[list, list]:
+    boxes = [
+        ((-0.32, -0.12, -0.32), (0.32, 0.12, 0.32)),
+        ((-0.12, 0.02, 0.18), (0.12, 0.16, 0.38)),
+        ((-0.05, 0.08, 0.34), (0.05, 0.14, 0.42)),
+        ((0.48, 0.05, 0.48), (0.92, 0.11, 0.56)),
+        ((-0.92, 0.05, 0.48), (-0.48, 0.11, 0.56)),
+        ((0.48, 0.05, -0.56), (0.92, 0.11, -0.48)),
+        ((-0.92, 0.05, -0.56), (-0.48, 0.11, -0.48)),
+        ((0.48, 0.16, 0.48), (0.78, 0.19, 0.78)),
+        ((-0.78, 0.16, 0.48), (-0.48, 0.19, 0.78)),
+        ((0.48, 0.16, -0.78), (0.78, 0.19, -0.48)),
+        ((-0.78, 0.16, -0.78), (-0.48, 0.19, -0.48)),
+        ((0.70, 0.11, 0.50), (0.74, 0.15, 0.54)),
+        ((-0.74, 0.11, 0.50), (-0.70, 0.15, 0.54)),
+        ((0.70, 0.11, -0.54), (0.74, 0.15, -0.50)),
+        ((-0.74, 0.11, -0.54), (-0.70, 0.15, -0.50)),
+        ((-0.07, -0.16, -0.07), (0.07, -0.09, 0.07)),
+        ((-0.04, -0.04, -0.42), (0.04, 0.04, -0.28)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_fps_arm() -> tuple[list, list]:
+    boxes = [
+        ((0.02, -0.20, -0.10), (0.14, 0.18, 0.07)),
+        ((0.04, -0.42, -0.05), (0.14, -0.30, 0.05)),
+        ((0.06, -0.30, -0.04), (0.12, -0.22, 0.06)),
+        ((0.00, -0.12, -0.60), (0.46, -0.01, -0.33)),
+        ((0.46, -0.11, -0.61), (0.60, 0.01, -0.32)),
+        ((0.60, -0.09, -0.61), (0.66, 0.01, -0.32)),
+        ((0.24, -0.07, -0.44), (0.29, -0.01, -0.22)),
+        ((0.11, -0.08, -0.24), (0.16, -0.01, -0.16)),
+        ((0.30, -0.05, -0.56), (0.40, -0.01, -0.50)),
+        ((0.15, 0.01, -0.38), (0.19, 0.04, -0.24)),
+        ((0.08, -0.06, -0.18), (0.12, -0.02, -0.12)),
+        ((-0.07, -0.19, -0.09), (0.03, 0.03, 0.03)),
+        ((-0.05, -0.30, -0.05), (0.01, -0.10, 0.05)),
+        ((0.18, -0.04, -0.30), (0.22, 0.02, -0.26)),
+        ((0.04, -0.14, -0.08), (0.08, -0.10, -0.04)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_bunker() -> tuple[list, list]:
+    boxes = [
+        ((-2.8, 0.0, -2.2), (2.8, 1.3, 2.2)),
+        ((-2.4, 1.3, -1.8), (2.4, 2.1, 1.8)),
+        ((-0.7, 0.9, 1.6), (0.7, 1.5, 2.3)),
+        ((-3.0, 0.0, -2.5), (-1.6, 0.55, -1.1)),
+        ((1.6, 0.0, -2.5), (3.0, 0.55, -1.1)),
+        ((-3.0, 0.0, 1.1), (-1.6, 0.55, 2.5)),
+        ((1.6, 0.0, 1.1), (3.0, 0.55, 2.5)),
+        ((-0.25, 2.1, -0.25), (0.25, 2.6, 0.25)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_barrier() -> tuple[list, list]:
+    boxes = [
+        ((-1.1, 0.0, -0.38), (1.1, 0.18, 0.38)),
+        ((-0.95, 0.18, -0.32), (0.95, 0.58, 0.32)),
+        ((-0.65, 0.58, -0.24), (0.65, 1.0, 0.24)),
+        ((-0.35, 1.0, -0.16), (0.35, 1.15, 0.16)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_antenna() -> tuple[list, list]:
+    boxes = [
+        ((-0.1, 0.0, -0.1), (0.1, 5.2, 0.1)),
+        ((-0.9, 4.8, -0.9), (0.9, 5.0, 0.9)),
+        ((-0.02, 5.0, -0.65), (0.02, 5.18, 0.65)),
+        ((-0.35, 5.5, -0.1), (0.35, 5.65, 0.1)),
+        ((-1.4, 0.0, -1.4), (1.4, 0.25, 1.4)),
+        ((-0.6, 0.25, -0.6), (0.6, 0.45, 0.6)),
+        ((-0.15, 5.65, -0.15), (0.15, 5.85, 0.15)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_rock() -> tuple[list, list]:
+    return generate_sphere(0.85, 12, 9)
+
+
+def generate_relay_tower() -> tuple[list, list]:
+    boxes = [
+        ((-1.2, 0.0, -1.2), (1.2, 0.3, 1.2)),
+        ((-0.18, 0.3, -0.18), (0.18, 3.9, 0.18)),
+        ((-0.8, 3.7, -0.8), (0.8, 3.78, 0.8)),
+        ((-0.25, 4.0, -0.25), (0.25, 4.5, 0.25)),
+        ((0.45, 2.5, -0.04), (0.53, 4.7, 0.04)),
+        ((-0.53, 2.5, -0.04), (-0.45, 4.7, 0.04)),
+        ((-0.04, 2.5, 0.45), (0.04, 4.7, 0.53)),
+        ((-0.04, 2.5, -0.53), (0.04, 4.7, -0.45)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_crate() -> tuple[list, list]:
+    return generate_lander_from_boxes([((-0.45, 0.0, -0.45), (0.45, 0.9, 0.45))])
 
 
 def generate_lander_from_boxes(boxes: list) -> tuple[list, list]:
@@ -302,11 +426,89 @@ def generate_mesh(item: dict, dry_run: bool) -> None:
     elif gen == "weapon":
         verts, indices = generate_weapon()
         material = {"baseColor": [0.2, 0.2, 0.22, 1.0], "metallic": 0.4, "roughness": 0.5}
+    elif gen == "laser_weapon":
+        verts, indices = generate_laser_weapon()
+        material = {"baseColor": [0.12, 0.14, 0.18, 1.0], "metallic": 0.75, "roughness": 0.22}
+    elif gen == "drone":
+        verts, indices = generate_drone()
+        material = {"baseColor": [0.55, 0.14, 0.12, 1.0], "metallic": 0.65, "roughness": 0.32}
+    elif gen == "fps_arm":
+        verts, indices = generate_fps_arm()
+        material = {"baseColor": [0.55, 0.58, 0.62, 1.0], "metallic": 0.35, "roughness": 0.45}
+    elif gen == "rock":
+        verts, indices = generate_rock()
+        material = {"baseColor": [0.38, 0.35, 0.32, 1.0], "metallic": 0.05, "roughness": 0.88}
+    elif gen == "relay_tower":
+        verts, indices = generate_relay_tower()
+        material = {"baseColor": [0.62, 0.64, 0.68, 1.0], "metallic": 0.7, "roughness": 0.38}
+    elif gen == "crate":
+        verts, indices = generate_crate()
+        material = {"baseColor": [0.48, 0.52, 0.38, 1.0], "metallic": 0.2, "roughness": 0.65}
+    elif gen == "bunker":
+        verts, indices = generate_bunker()
+        material = {"baseColor": [0.42, 0.44, 0.46, 1.0], "metallic": 0.15, "roughness": 0.82}
+    elif gen == "barrier":
+        verts, indices = generate_barrier()
+        material = {"baseColor": [0.55, 0.56, 0.58, 1.0], "metallic": 0.1, "roughness": 0.78}
+    elif gen == "antenna":
+        verts, indices = generate_antenna()
+        material = {"baseColor": [0.58, 0.60, 0.64, 1.0], "metallic": 0.72, "roughness": 0.35}
     else:
         log(f"  [warn] gerador desconhecido: {gen}")
         return
     gltf, bin_data = build_gltf(verts, indices, material)
     save_gltf(path, gltf, bin_data, dry_run)
+
+
+def synthesize_samples(profile: str, duration: float, sample_rate: int = 44100) -> list[float]:
+    count = int(duration * sample_rate)
+    rng = random.Random(42)
+    samples: list[float] = []
+    for i in range(count):
+        t = i / count
+        env = math.exp(-t * {"laser_shot": 10.0, "laser_impact": 14.0, "footstep": 8.0,
+                             "reload": 5.0, "gunshot": 12.0}.get(profile, 8.0))
+        noise = (rng.random() * 2.0 - 1.0)
+        if profile == "laser_shot":
+            freq = 1400.0 - 900.0 * t
+            tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
+            sample = (tone * 0.45 + noise * 0.25) * env * 0.55
+        elif profile == "laser_impact":
+            freq = 900.0 - 650.0 * t
+            tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
+            sample = (tone * 0.3 + noise * 0.5) * env * 0.5
+        elif profile == "footstep":
+            thump = math.sin(2.0 * math.pi * (95.0 - 45.0 * t) * i / sample_rate)
+            sample = (thump * 0.55 + noise * 0.35) * env * 0.42
+        elif profile == "reload":
+            click = math.sin(2.0 * math.pi * (280.0 - 120.0 * t) * i / sample_rate)
+            clack = 1.0 if 0.35 < t < 0.38 or 0.72 < t < 0.75 else 0.0
+            sample = (click * 0.35 + noise * 0.2 + clack * noise * 0.6) * env * 0.48
+        else:
+            freq = 200.0 - 130.0 * t
+            tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
+            sample = (tone * 0.4 + noise * 0.55) * env * 0.6
+        samples.append(max(-1.0, min(1.0, sample)))
+    return samples
+
+
+def write_wav(path: Path, profile: str, duration: float, dry_run: bool) -> None:
+    if dry_run:
+        log(f"  [dry-run] wav -> {path.relative_to(ROOT)}")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    samples = synthesize_samples(profile, duration)
+    with wave.open(str(path), "w") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(44100)
+        frames = b"".join(struct.pack("<h", int(s * 32767)) for s in samples)
+        wf.writeframes(frames)
+    log(f"  [audio] {path.relative_to(ROOT)}")
+
+
+def generate_audio(item: dict, dry_run: bool) -> None:
+    write_wav(ROOT / item["path"], item["profile"], item.get("duration", 0.1), dry_run)
 
 
 def write_material(item: dict, dry_run: bool) -> None:
@@ -366,6 +568,10 @@ def main() -> int:
     for item in manifest.get("meshes", []):
         log(f"[meshes] {item['id']}")
         generate_mesh(item, args.dry_run)
+
+    for item in manifest.get("audio", []):
+        log(f"[audio] {item['id']}")
+        generate_audio(item, args.dry_run)
 
     log("\nConcluído. Verifique licenças CC0/CC-BY antes de distribuir.")
     return 0

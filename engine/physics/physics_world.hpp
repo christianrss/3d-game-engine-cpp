@@ -36,6 +36,14 @@ public:
     void applyImpulse(BodyId id, const math::Vec3& impulse);
     void setBodyLinearVelocity(BodyId id, const math::Vec3& velocity);
 
+    struct RaycastHit {
+        bool hit = false;
+        math::Vec3 point{};
+        math::Vec3 normal{0.0f, 1.0f, 0.0f};
+        float distance = 0.0f;
+    };
+    [[nodiscard]] RaycastHit castRay(const math::Vec3& origin, const math::Vec3& direction, float maxDistance) const;
+
 private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;

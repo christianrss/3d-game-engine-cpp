@@ -40,6 +40,9 @@ struct CharacterControllerComponent {
     float sprintSpeed = 5.0f;
     float jumpSpeed = 4.0f;
     bool onGround = false;
+    float bobPhase = 0.0f;
+    float footstepTimer = 0.0f;
+    bool isMoving = false;
 };
 
 struct VehicleComponent {
@@ -51,19 +54,42 @@ struct VehicleComponent {
 };
 
 struct WeaponComponent {
-    float fireRate = 10.0f;
+    float fireRate = 12.0f;
     float cooldown = 0.0f;
-    int ammo = 30;
-    int magazineSize = 30;
-    float spread = 0.02f;
-    float recoil = 0.5f;
+    int ammo = 60;
+    int magazineSize = 60;
+    float spread = 0.004f;
+    float recoil = 0.25f;
+    bool isLaser = true;
 };
 
 struct ProjectileComponent {
-    float speed = 200.0f;
-    float lifetime = 3.0f;
-    float damage = 25.0f;
+    float speed = 900.0f;
+    float lifetime = 0.35f;
+    float damage = 35.0f;
     math::Vec3 direction{0.0f, 0.0f, 1.0f};
+    bool isLaser = true;
+    float beamLength = 2.5f;
+    bool fromEnemy = false;
+    bool visualOnly = false;
+};
+
+struct TargetComponent {
+    float health = 100.0f;
+    float maxHealth = 100.0f;
+};
+
+struct DroneComponent {
+    math::Vec3 patrolCenter{0.0f};
+    float patrolRadius = 10.0f;
+    float hoverHeight = 1.6f;
+    float orbitPhase = 0.0f;
+    float fireCooldown = 0.0f;
+    float aggroRange = 42.0f;
+    float attackRange = 32.0f;
+    float moveSpeed = 3.5f;
+    enum class State { Patrol, Chase, Attack };
+    State state = State::Patrol;
 };
 
 struct ViewModelComponent {
@@ -73,6 +99,11 @@ struct ViewModelComponent {
     std::string animationReload;
     std::string currentAnimation;
     float animationTime = 0.0f;
+    float recoilKick = 0.0f;
+    float swayRoll = 0.0f;
+    float swayPitch = 0.0f;
+    math::Vec3 animOffset{0.0f};
+    math::Vec3 animRotation{0.0f};
 };
 
 struct PlayerTag {};
@@ -80,8 +111,14 @@ struct EnemyTag {};
 
 struct HudStateComponent {
     float health = 100.0f;
+    float maxHealth = 100.0f;
+    float shield = 100.0f;
+    float maxShield = 100.0f;
+    float shieldRegenDelay = 0.0f;
     float oxygen = 100.0f;
     float altitude = 0.0f;
+    float hitMarkerFlash = 0.0f;
+    float damageFlash = 0.0f;
     math::Vec2 minimapPosition{0.0f};
 };
 

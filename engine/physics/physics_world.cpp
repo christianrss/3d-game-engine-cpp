@@ -9,12 +9,15 @@
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/RegisterTypes.h>
 
+#include <glm/glm.hpp>
 #include <thread>
 #include <unordered_map>
 
@@ -147,6 +150,25 @@ void PhysicsWorld::setBodyLinearVelocity(BodyId id, const math::Vec3& velocity) 
     const auto it = m_impl->bodies.find(id);
     if (it == m_impl->bodies.end()) return;
     m_impl->system->GetBodyInterface().SetLinearVelocity(it->second, JPH::Vec3(velocity.x, velocity.y, velocity.z));
+}
+
+PhysicsWorld::RaycastHit PhysicsWorld::castRay(const math::Vec3& origin, const math::Vec3& direction,
+                                               float maxDistance) const {
+    RaycastHit result;
+    if (maxDistance <= 0.0f) return result;
+
+    const math::Vec3 dir = glm::length(direction) > 0.0f ? glm::normalize(direction) : math::Vec3(0.0f, 0.0f, 1.0f);
+    JPH::RRayCast ray(JPH::RVec3(origin.x, origin.y, origin.z),
+                      JPH::Vec3(dir.x * maxDistance, dir.y * maxDistance, dir.z * maxDistance));
+    JPH::RayCastResult hit;
+    if (!m_impl->system->GetNarrowPhaseQuery().CastRay(ray, hit)) {
+        return result;
+    }
+
+    result.hit = true;
+    result.distance = hit.mFraction * maxDistance;
+    result.point = origin + dir * result.distance;
+    return result;
 }
 
 } // namespace engine::physics

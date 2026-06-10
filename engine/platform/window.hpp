@@ -51,6 +51,7 @@ public:
     [[nodiscard]] SDL_Window* sdlWindow() const { return m_window; }
     [[nodiscard]] int width() const { return m_width; }
     [[nodiscard]] int height() const { return m_height; }
+    void drawableSize(int& outWidth, int& outHeight) const;
 
     void setMouseCapture(bool capture);
     void setRelativeMouseMode(bool relative);

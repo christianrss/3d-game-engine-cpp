@@ -1,0 +1,34 @@
+[2026-06-09 20:58:34.796] [info] Jolt Physics inicializado — gravidade (0, -1.62, 0)
+[2026-06-09 20:58:34.797] [info] Inicializando Lunar Engine — backend OpenGL
+[2026-06-09 20:58:35.430] [info] OpenGL 4.6 — AMD Radeon (TM) R7 360 Series
+[2026-06-09 20:58:35.430] [info] Moon Ops — vertical slice iniciando
+[2026-06-09 20:58:35.430] [info] Cena Moon Ops configurada — superfície, jogador, lander, órbita
+[2026-06-09 20:58:35.477] [info] SceneRenderer pronto — forward PBR + sombras
+[2026-06-09 20:58:35.480] [info] SkyRenderer pronto
+[2026-06-09 20:58:35.583] [info] HDR equirect sky: assets/hdri/space_moon.hdr (2048x1024)
+[2026-06-09 20:58:35.587] [info] ShadowSystem pronto — 2 cascatas 1024x1024
+[2026-06-09 20:58:35.655] [info] IBL ambiente de 'assets/hdri/space_moon.hdr': (0.181, 0.174, 0.185)
+[2026-06-09 20:58:35.655] [info] IBL configurado: assets/hdri/space_moon.hdr
+[2026-06-09 20:58:35.719] [info] IBL ambiente de 'assets/hdri/space_moon.hdr': (0.181, 0.174, 0.185)
+[2026-06-09 20:58:35.722] [info] PostProcessChain pronto — bloom
+[2026-06-09 20:58:35.722] [info] OpenGL: ray tracing substituído por SSR + reflection probes
+[2026-06-09 20:58:35.722] [info] AudioSystem inicializado (miniaudio)
+[2026-06-09 20:58:35.723] [info] HUD ImGui inicializado (SDL3 + OpenGL3)
+[2026-06-09 20:58:35.726] [info] Script Lua carregado: scripts/main.lua
+[2026-06-09 20:58:35.726] [info] [Lua] Moon Ops Lua: missão Mare Tranquillitatis iniciada
+[2026-06-09 20:58:35.727] [info] Backend: OpenGL 4.6 | WASD mover | F atirar | E lander | M mapa | Space pular
+[2026-06-09 20:58:35.734] [info] Material carregado: assets/materials/regolith_pbr.json
+[2026-06-09 20:58:35.820] [info] Textura carregada: assets/textures/regolith_4k/diff_2k.jpg (2048x2048)
+[2026-06-09 20:58:35.928] [info] Textura carregada: assets/textures/regolith_4k/nor_gl_2k.jpg (2048x2048)
+[2026-06-09 20:58:35.983] [info] Textura carregada: assets/textures/regolith_4k/rough_2k.jpg (2048x2048)
+[2026-06-09 20:58:36.012] [info] glTF carregado: 1 meshes de 'assets/meshes/lunar_surface.gltf'
+[2026-06-09 20:58:36.013] [info] MeshCache: glTF PBR 'assets/meshes/lunar_surface.gltf'
+[2026-06-09 20:58:36.018] [info] glTF carregado: 1 meshes de 'assets/meshes/lunar_lander.gltf'
+[2026-06-09 20:58:36.018] [info] MeshCache: glTF PBR 'assets/meshes/lunar_lander.gltf'
+[2026-06-09 20:58:36.096] [info] glTF carregado: 1 meshes de 'assets/meshes/earth.gltf'
+[2026-06-09 20:58:36.119] [info] Textura carregada: assets\textures\earth_2k.jpg (2048x1024)
+[2026-06-09 20:58:36.119] [info] MeshCache: glTF PBR 'assets/meshes/earth.gltf'
+[2026-06-09 20:58:36.121] [info] MeshCache: fallback 'builtin/projectile'
+[2026-06-09 20:58:36.124] [info] glTF carregado: 1 meshes de 'assets/meshes/fps_arm_weapon.gltf'
+[2026-06-09 20:58:36.124] [info] MeshCache: glTF PBR 'assets/meshes/fps_arm_weapon.gltf'
+[2026-06-09 20:59:10.631] [info] Moon Ops encerrado

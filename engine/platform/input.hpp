@@ -26,8 +26,11 @@ public:
     InputMap();
 
     void bind(Action action, int keyCode);
+    void bindMouse(Action action, int button);
     void onKeyDown(int keyCode);
     void onKeyUp(int keyCode);
+    void onMouseDown(int button);
+    void onMouseUp(int button);
 
     [[nodiscard]] bool isActionDown(Action action) const;
     [[nodiscard]] bool wasActionPressed(Action action);
@@ -40,6 +43,8 @@ public:
 private:
     std::array<int, static_cast<std::size_t>(Action::Count)> m_bindings{};
     std::unordered_map<int, Action> m_keyToAction;
+    std::array<int, static_cast<std::size_t>(Action::Count)> m_mouseBindings{};
+    std::unordered_map<int, Action> m_buttonToAction;
     std::array<bool, static_cast<std::size_t>(Action::Count)> m_held{};
     std::array<bool, static_cast<std::size_t>(Action::Count)> m_pressed{};
     float m_mouseDeltaX = 0.0f;

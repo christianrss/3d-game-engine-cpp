@@ -5,7 +5,9 @@
 
 #include <stb_image.h>
 
+#include <algorithm>
 #include <filesystem>
+#include <vector>
 
 namespace engine::assets {
 
@@ -77,6 +79,45 @@ math::Vec3 loadHdrAmbientColor(const std::string& path) {
     };
     core::Log::info("IBL ambiente de '{}': ({:.3f}, {:.3f}, {:.3f})", path, ambient.x, ambient.y, ambient.z);
     return ambient;
+}
+
+render::rhi::TexturePtr loadHdrEquirect(render::rhi::IDevice& device, const std::string& path) {
+    if (!std::filesystem::exists(path)) {
+        return {};
+    }
+
+    int w = 0;
+    int h = 0;
+    int comp = 0;
+    float* pixels = stbi_loadf(path.c_str(), &w, &h, &comp, 3);
+    if (!pixels) {
+        return {};
+    }
+
+    const int outW = std::min(w, 2048);
+    const int outH = std::max(1, outW / 2);
+    std::vector<uint8_t> rgba(static_cast<std::size_t>(outW) * static_cast<std::size_t>(outH) * 4);
+
+    for (int y = 0; y < outH; ++y) {
+        for (int x = 0; x < outW; ++x) {
+            const int sx = x * w / outW;
+            const int sy = y * h / outH;
+            const float* src = &pixels[(sy * w + sx) * 3];
+            const float exposure = 1.2f;
+            const math::Vec3 hdr{src[0] * exposure, src[1] * exposure, src[2] * exposure};
+            const math::Vec3 mapped = hdr / (hdr + math::Vec3(1.0f));
+            const std::size_t i = static_cast<std::size_t>(y * outW + x) * 4;
+            rgba[i + 0] = static_cast<uint8_t>(std::min(mapped.x, 1.0f) * 255.0f);
+            rgba[i + 1] = static_cast<uint8_t>(std::min(mapped.y, 1.0f) * 255.0f);
+            rgba[i + 2] = static_cast<uint8_t>(std::min(mapped.z, 1.0f) * 255.0f);
+            rgba[i + 3] = 255;
+        }
+    }
+    stbi_image_free(pixels);
+
+    auto tex = uploadRgba(device, outW, outH, rgba.data());
+    core::Log::info("HDR equirect sky: {} ({}x{})", path, outW, outH);
+    return tex;
 }
 
 } // namespace engine::assets

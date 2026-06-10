@@ -24,22 +24,28 @@ public:
                    const math::Camera& camera, float time, SceneRenderPass pass = SceneRenderPass::Forward);
     void drawProjectiles(const ecs::World& world, const math::Mat4& viewProjection,
                          const math::Camera& camera, float time);
+    void drawLasers(const ecs::World& world, const math::Mat4& viewProjection,
+                    const math::Camera& camera, float time);
     void drawViewModel(const ecs::World& world, ecs::Entity player,
                        const math::Mat4& viewProjection, const math::Camera& camera, float time);
 
     void setLighting(const math::Vec3& sunDir, const math::Vec3& sunColor, float intensity,
                      const math::Vec3& ambient, float exposure);
+    void drawWorldShadow(const ecs::World& world, const math::Mat4& lightViewProj, float time);
 
 private:
     void drawMesh(const CachedMesh& mesh, const math::Mat4& model, const math::Mat4& viewProjection,
-                  const math::Vec3& cameraPos, float time, SceneRenderPass pass);
+                  const math::Vec3& cameraPos, float time, SceneRenderPass pass,
+                  const math::Vec4& tint, float metallic, float roughness);
 
     rhi::IDevice& m_device;
     MeshCache m_cache;
     rhi::PipelinePtr m_forwardPipeline;
+    rhi::PipelinePtr m_laserPipeline;
     rhi::PipelinePtr m_gbufferPipeline;
     rhi::BufferPtr m_frameUbo;
     rhi::BufferPtr m_materialUbo;
+    rhi::BufferPtr m_shadowDrawUbo;
 
     math::Vec3 m_sunDir{0.4f, 0.8f, 0.2f};
     math::Vec3 m_sunColor{3.0f, 3.0f, 2.8f};

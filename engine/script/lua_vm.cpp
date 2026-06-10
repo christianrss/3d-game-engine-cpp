@@ -13,6 +13,7 @@ struct LuaVm::Impl {
     sol::state lua;
     bool onInitBound = false;
     bool onUpdateBound = false;
+    bool onDroneDestroyedBound = false;
     float sceneTime = 0.0f;
 };
 
@@ -40,6 +41,7 @@ bool LuaVm::loadScript(const std::string& path) {
 
     m_impl->onInitBound = m_impl->lua["on_init"].valid();
     m_impl->onUpdateBound = m_impl->lua["on_update"].valid();
+    m_impl->onDroneDestroyedBound = m_impl->lua["on_drone_destroyed"].valid();
     core::Log::info("Script Lua carregado: {}", path);
     return true;
 }
@@ -54,6 +56,11 @@ void LuaVm::callOnUpdate(float dt) {
     m_impl->lua["scene_time"] = m_impl->sceneTime;
     if (!m_impl->onUpdateBound) return;
     m_impl->lua["on_update"](dt);
+}
+
+void LuaVm::callOnDroneDestroyed() {
+    if (!m_impl->onDroneDestroyedBound) return;
+    m_impl->lua["on_drone_destroyed"]();
 }
 
 } // namespace engine::script

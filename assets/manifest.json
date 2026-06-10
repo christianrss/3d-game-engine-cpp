@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "description": "Assets open source para Moon Ops. Baixar via tools/download_assets.py",
+  "version": 5,
+  "description": "Assets Moon Ops — FPS lunar AAA blockout, áudio WAV, cobertura tática",
   "textures": [
     {
       "id": "regolith_pbr",
@@ -21,11 +21,11 @@
   ],
   "hdri": [
     {
-      "id": "space_moon",
-      "polyhaven_id": "moon_lab",
-      "path": "assets/hdri/space_moon.hdr",
+      "id": "space_night",
+      "polyhaven_id": "rogland_clear_night",
+      "path": "assets/hdri/space_night.hdr",
       "resolution": "2k",
-      "source": "https://polyhaven.com/a/moon_lab",
+      "source": "https://polyhaven.com/a/rogland_clear_night",
       "license": "CC0"
     }
   ],
@@ -38,13 +38,50 @@
       "roughness": 0.92
     }
   ],
+  "audio": [
+    {
+      "id": "laser_shot",
+      "path": "assets/audio/laser_shot.wav",
+      "profile": "laser_shot",
+      "duration": 0.12,
+      "license": "Procedural synthesis"
+    },
+    {
+      "id": "laser_impact",
+      "path": "assets/audio/laser_impact.wav",
+      "profile": "laser_impact",
+      "duration": 0.08,
+      "license": "Procedural synthesis"
+    },
+    {
+      "id": "footstep",
+      "path": "assets/audio/footstep.wav",
+      "profile": "footstep",
+      "duration": 0.10,
+      "license": "Procedural synthesis"
+    },
+    {
+      "id": "reload",
+      "path": "assets/audio/reload.wav",
+      "profile": "reload",
+      "duration": 0.95,
+      "license": "Procedural synthesis"
+    },
+    {
+      "id": "gunshot",
+      "path": "assets/audio/gunshot.wav",
+      "profile": "gunshot",
+      "duration": 0.14,
+      "license": "Procedural synthesis"
+    }
+  ],
   "meshes": [
     {
       "id": "lunar_surface",
       "path": "assets/meshes/lunar_surface.gltf",
       "generator": "plane",
-      "size": [200.0, 200.0],
-      "subdivisions": 64,
+      "size": [400.0, 400.0],
+      "subdivisions": 96,
       "material": "assets/materials/regolith_pbr.json",
       "license": "Procedural + CC0 regolith"
     },
@@ -67,10 +104,58 @@
       "license": "Procedural proxy"
     },
     {
+      "id": "laser_rifle",
+      "path": "assets/meshes/laser_rifle.gltf",
+      "generator": "laser_weapon",
+      "license": "Procedural laser rifle"
+    },
+    {
       "id": "fps_arm_weapon",
       "path": "assets/meshes/fps_arm_weapon.gltf",
-      "generator": "weapon",
-      "license": "Procedural proxy"
+      "generator": "fps_arm",
+      "license": "Procedural FPS arm + laser"
+    },
+    {
+      "id": "hostile_drone",
+      "path": "assets/meshes/hostile_drone.gltf",
+      "generator": "drone",
+      "license": "Procedural quadcopter drone"
+    },
+    {
+      "id": "rock_boulder",
+      "path": "assets/meshes/rock_boulder.gltf",
+      "generator": "rock",
+      "license": "Procedural boulder"
+    },
+    {
+      "id": "relay_tower",
+      "path": "assets/meshes/relay_tower.gltf",
+      "generator": "relay_tower",
+      "license": "Procedural comm relay"
+    },
+    {
+      "id": "supply_crate",
+      "path": "assets/meshes/supply_crate.gltf",
+      "generator": "crate",
+      "license": "Procedural supply crate"
+    },
+    {
+      "id": "combat_bunker",
+      "path": "assets/meshes/combat_bunker.gltf",
+      "generator": "bunker",
+      "license": "Procedural combat bunker"
+    },
+    {
+      "id": "concrete_barrier",
+      "path": "assets/meshes/concrete_barrier.gltf",
+      "generator": "barrier",
+      "license": "Procedural jersey barrier"
+    },
+    {
+      "id": "comm_antenna",
+      "path": "assets/meshes/comm_antenna.gltf",
+      "generator": "antenna",
+      "license": "Procedural dish antenna"
     }
   ]
 }

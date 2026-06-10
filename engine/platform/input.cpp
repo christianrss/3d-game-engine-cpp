@@ -12,6 +12,7 @@ InputMap::InputMap() {
     bind(Action::Jump, SDLK_SPACE);
     bind(Action::Sprint, SDLK_LSHIFT);
     bind(Action::Fire, SDLK_F);
+    bindMouse(Action::Fire, SDL_BUTTON_LEFT);
     bind(Action::Reload, SDLK_R);
     bind(Action::Interact, SDLK_E);
     bind(Action::ToggleMap, SDLK_M);
@@ -20,6 +21,11 @@ InputMap::InputMap() {
 void InputMap::bind(Action action, int keyCode) {
     m_bindings[static_cast<std::size_t>(action)] = keyCode;
     m_keyToAction[keyCode] = action;
+}
+
+void InputMap::bindMouse(Action action, int button) {
+    m_mouseBindings[static_cast<std::size_t>(action)] = button;
+    m_buttonToAction[button] = action;
 }
 
 void InputMap::onKeyDown(int keyCode) {
@@ -35,6 +41,22 @@ void InputMap::onKeyDown(int keyCode) {
 void InputMap::onKeyUp(int keyCode) {
     const auto it = m_keyToAction.find(keyCode);
     if (it == m_keyToAction.end()) return;
+    m_held[static_cast<std::size_t>(it->second)] = false;
+}
+
+void InputMap::onMouseDown(int button) {
+    const auto it = m_buttonToAction.find(button);
+    if (it == m_buttonToAction.end()) return;
+    const auto idx = static_cast<std::size_t>(it->second);
+    if (!m_held[idx]) {
+        m_pressed[idx] = true;
+    }
+    m_held[idx] = true;
+}
+
+void InputMap::onMouseUp(int button) {
+    const auto it = m_buttonToAction.find(button);
+    if (it == m_buttonToAction.end()) return;
     m_held[static_cast<std::size_t>(it->second)] = false;
 }
 

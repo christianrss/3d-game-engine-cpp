@@ -18,6 +18,7 @@ public:
     bool loadScript(const std::string& path);
     void callOnInit();
     void callOnUpdate(float dt);
+    void callOnDroneDestroyed();
 
 private:
     struct Impl;

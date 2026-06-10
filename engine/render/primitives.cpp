@@ -1,5 +1,7 @@
 #include "primitives.hpp"
 
+#include "engine/math/terrain_height.hpp"
+
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -76,8 +78,26 @@ MeshPrimitive createPlane(rhi::IDevice& device, float width, float depth, uint32
             const float v = static_cast<float>(z) / static_cast<float>(subdivisions);
             const float px = -halfW + u * width;
             const float pz = -halfD + v * depth;
-            const float noise = std::sin(px * 0.15f) * std::cos(pz * 0.12f) * 0.3f;
-            vertices[z * vertsPerSide + x] = makeVertex(px, noise, pz, 0.0f, 1.0f, 0.0f, u * 8.0f, v * 8.0f);
+            const float noise = math::sampleTerrainHeight(px, pz);
+            vertices[z * vertsPerSide + x] = makeVertex(px, noise, pz, 0.0f, 1.0f, 0.0f, u * 16.0f, v * 16.0f);
+        }
+    }
+
+    const float cellW = width / static_cast<float>(subdivisions);
+    const float cellD = depth / static_cast<float>(subdivisions);
+    for (uint32_t z = 0; z < vertsPerSide; ++z) {
+        for (uint32_t x = 0; x < vertsPerSide; ++x) {
+            const float u = static_cast<float>(x) / static_cast<float>(subdivisions);
+            const float v = static_cast<float>(z) / static_cast<float>(subdivisions);
+            const float px = -halfW + u * width;
+            const float pz = -halfD + v * depth;
+            const float hL = math::sampleTerrainHeight(px - cellW, pz);
+            const float hR = math::sampleTerrainHeight(px + cellW, pz);
+            const float hD = math::sampleTerrainHeight(px, pz - cellD);
+            const float hU = math::sampleTerrainHeight(px, pz + cellD);
+            const math::Vec3 normal = math::normalize(math::Vec3(hL - hR, 2.0f, hD - hU));
+            Vertex& vert = vertices[z * vertsPerSide + x];
+            vert.normal = normal;
         }
     }
 
@@ -168,6 +188,237 @@ MeshPrimitive createLanderProxy(rhi::IDevice& device) {
     addBox(0.0f, 2.4f, 0.0f, 1.2f, 1.6f, 1.2f);
     addBox(-1.8f, 0.4f, 0.0f, 0.4f, 0.8f, 2.0f);
     addBox(1.8f, 0.4f, 0.0f, 0.4f, 0.8f, 2.0f);
+
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createFpsArmWeapon(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+
+    auto addBox = [&](float cx, float cy, float cz, float sx, float sy, float sz) {
+        const uint32_t base = static_cast<uint32_t>(vertices.size());
+        const float hx = sx * 0.5f;
+        const float hy = sy * 0.5f;
+        const float hz = sz * 0.5f;
+        const std::array<Vertex, 8> box = {
+            makeVertex(cx - hx, cy - hy, cz + hz, 0, 0, 1, 0, 0),
+            makeVertex(cx + hx, cy - hy, cz + hz, 0, 0, 1, 1, 0),
+            makeVertex(cx + hx, cy + hy, cz + hz, 0, 0, 1, 1, 1),
+            makeVertex(cx - hx, cy + hy, cz + hz, 0, 0, 1, 0, 1),
+            makeVertex(cx + hx, cy - hy, cz - hz, 0, 0, -1, 0, 0),
+            makeVertex(cx - hx, cy - hy, cz - hz, 0, 0, -1, 1, 0),
+            makeVertex(cx - hx, cy + hy, cz - hz, 0, 0, -1, 1, 1),
+            makeVertex(cx + hx, cy + hy, cz - hz, 0, 0, -1, 0, 1),
+        };
+        vertices.insert(vertices.end(), box.begin(), box.end());
+        const std::array<uint32_t, 36> cubeIdx = {
+            0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 3, 2, 7, 7, 6, 3,
+            0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 6, 0, 3, 4, 4, 3, 6,
+        };
+        for (uint32_t idx : cubeIdx) {
+            indices.push_back(base + idx);
+        }
+    };
+
+    addBox(0.08f, -0.12f, -0.05f, 0.14f, 0.38f, 0.14f);
+    addBox(0.10f, -0.34f, -0.02f, 0.10f, 0.12f, 0.10f);
+    addBox(0.28f, -0.08f, -0.42f, 0.50f, 0.12f, 0.08f);
+    addBox(0.52f, -0.06f, -0.42f, 0.18f, 0.14f, 0.10f);
+    addBox(0.30f, -0.02f, -0.28f, 0.08f, 0.06f, 0.22f);
+    addBox(0.14f, -0.04f, -0.18f, 0.06f, 0.08f, 0.06f);
+
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createLaserRifle(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+
+    auto addBox = [&](float cx, float cy, float cz, float sx, float sy, float sz) {
+        const uint32_t base = static_cast<uint32_t>(vertices.size());
+        const float hx = sx * 0.5f;
+        const float hy = sy * 0.5f;
+        const float hz = sz * 0.5f;
+        const std::array<Vertex, 8> box = {
+            makeVertex(cx - hx, cy - hy, cz + hz, 0, 0, 1, 0, 0),
+            makeVertex(cx + hx, cy - hy, cz + hz, 0, 0, 1, 1, 0),
+            makeVertex(cx + hx, cy + hy, cz + hz, 0, 0, 1, 1, 1),
+            makeVertex(cx - hx, cy + hy, cz + hz, 0, 0, 1, 0, 1),
+            makeVertex(cx + hx, cy - hy, cz - hz, 0, 0, -1, 0, 0),
+            makeVertex(cx - hx, cy - hy, cz - hz, 0, 0, -1, 1, 0),
+            makeVertex(cx - hx, cy + hy, cz - hz, 0, 0, -1, 1, 1),
+            makeVertex(cx + hx, cy + hy, cz - hz, 0, 0, -1, 0, 1),
+        };
+        vertices.insert(vertices.end(), box.begin(), box.end());
+        const std::array<uint32_t, 36> cubeIdx = {
+            0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 3, 2, 7, 7, 6, 3,
+            0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 6, 0, 3, 4, 4, 3, 6,
+        };
+        for (uint32_t idx : cubeIdx) indices.push_back(base + idx);
+    };
+
+    addBox(0.06f, -0.14f, -0.04f, 0.12f, 0.36f, 0.12f);
+    addBox(0.08f, -0.36f, 0.0f, 0.09f, 0.10f, 0.09f);
+    addBox(0.22f, -0.06f, -0.38f, 0.42f, 0.10f, 0.07f);
+    addBox(0.46f, -0.05f, -0.38f, 0.14f, 0.12f, 0.09f);
+    addBox(0.58f, -0.04f, -0.38f, 0.06f, 0.08f, 0.06f);
+    addBox(0.28f, -0.01f, -0.24f, 0.05f, 0.05f, 0.18f);
+    addBox(0.12f, -0.02f, -0.14f, 0.05f, 0.07f, 0.05f);
+    addBox(0.34f, -0.03f, -0.44f, 0.10f, 0.04f, 0.02f);
+    addBox(0.18f, 0.02f, -0.30f, 0.04f, 0.03f, 0.12f);
+
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createLaserBolt(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+    const float w = 0.04f;
+    const float h = 0.04f;
+    const float len = 2.5f;
+    const std::array<Vertex, 8> box = {
+        makeVertex(-w, -h, 0.0f, 0, 0, 1, 0, 0),
+        makeVertex(w, -h, 0.0f, 0, 0, 1, 1, 0),
+        makeVertex(w, h, 0.0f, 0, 0, 1, 1, 1),
+        makeVertex(-w, h, 0.0f, 0, 0, 1, 0, 1),
+        makeVertex(w, -h, len, 0, 0, 1, 0, 0),
+        makeVertex(-w, -h, len, 0, 0, 1, 1, 0),
+        makeVertex(-w, h, len, 0, 0, 1, 1, 1),
+        makeVertex(w, h, len, 0, 0, 1, 0, 1),
+    };
+    vertices.insert(vertices.end(), box.begin(), box.end());
+    const std::array<uint32_t, 36> cubeIdx = {
+        0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 3, 2, 7, 7, 6, 3,
+        0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 6, 0, 3, 4, 4, 3, 6,
+    };
+    for (uint32_t idx : cubeIdx) indices.push_back(idx);
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createDroneTarget(rhi::IDevice& device) {
+    return createHostileDrone(device);
+}
+
+MeshPrimitive createHostileDrone(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+
+    auto addBox = [&](float cx, float cy, float cz, float sx, float sy, float sz) {
+        const uint32_t base = static_cast<uint32_t>(vertices.size());
+        const float hx = sx * 0.5f;
+        const float hy = sy * 0.5f;
+        const float hz = sz * 0.5f;
+        const std::array<Vertex, 8> box = {
+            makeVertex(cx - hx, cy - hy, cz + hz, 0, 0, 1, 0, 0),
+            makeVertex(cx + hx, cy - hy, cz + hz, 0, 0, 1, 1, 0),
+            makeVertex(cx + hx, cy + hy, cz + hz, 0, 0, 1, 1, 1),
+            makeVertex(cx - hx, cy + hy, cz + hz, 0, 0, 1, 0, 1),
+            makeVertex(cx + hx, cy - hy, cz - hz, 0, 0, -1, 0, 0),
+            makeVertex(cx - hx, cy - hy, cz - hz, 0, 0, -1, 1, 0),
+            makeVertex(cx - hx, cy + hy, cz - hz, 0, 0, -1, 1, 1),
+            makeVertex(cx + hx, cy + hy, cz - hz, 0, 0, -1, 0, 1),
+        };
+        vertices.insert(vertices.end(), box.begin(), box.end());
+        const std::array<uint32_t, 36> cubeIdx = {
+            0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 3, 2, 7, 7, 6, 3,
+            0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 6, 0, 3, 4, 4, 3, 6,
+        };
+        for (uint32_t idx : cubeIdx) indices.push_back(base + idx);
+    };
+
+    addBox(0.0f, 0.0f, 0.0f, 0.55f, 0.22f, 0.55f);
+    addBox(0.0f, 0.18f, 0.32f, 0.18f, 0.12f, 0.14f);
+    const float arm = 0.72f;
+    addBox(arm, 0.08f, arm, 0.42f, 0.05f, 0.08f);
+    addBox(-arm, 0.08f, arm, 0.42f, 0.05f, 0.08f);
+    addBox(arm, 0.08f, -arm, 0.42f, 0.05f, 0.08f);
+    addBox(-arm, 0.08f, -arm, 0.42f, 0.05f, 0.08f);
+    addBox(arm, 0.14f, arm, 0.28f, 0.02f, 0.28f);
+    addBox(-arm, 0.14f, arm, 0.28f, 0.02f, 0.28f);
+    addBox(arm, 0.14f, -arm, 0.28f, 0.02f, 0.28f);
+    addBox(-arm, 0.14f, -arm, 0.28f, 0.02f, 0.28f);
+    addBox(0.0f, -0.08f, 0.0f, 0.12f, 0.06f, 0.12f);
+
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createRockBoulder(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+    const uint32_t segments = 10;
+    const uint32_t rings = 8;
+    const float radius = 1.0f;
+    for (uint32_t ring = 0; ring <= rings; ++ring) {
+        const float v = static_cast<float>(ring) / static_cast<float>(rings);
+        const float theta = v * std::numbers::pi_v<float>;
+        const float sinT = std::sin(theta);
+        const float cosT = std::cos(theta);
+        for (uint32_t seg = 0; seg <= segments; ++seg) {
+            const float u = static_cast<float>(seg) / static_cast<float>(segments);
+            const float phi = u * 2.0f * std::numbers::pi_v<float>;
+            const float sinP = std::sin(phi);
+            const float cosP = std::cos(phi);
+            const float nx = sinT * cosP;
+            const float ny = cosT;
+            const float nz = sinT * sinP;
+            const float deform = 0.75f + 0.25f * std::sin(phi * 2.3f) * std::cos(theta * 1.7f);
+            vertices.push_back(makeVertex(nx * radius * deform, ny * radius * 0.65f * deform, nz * radius * deform,
+                                          nx, ny, nz, u, v));
+        }
+    }
+    for (uint32_t ring = 0; ring < rings; ++ring) {
+        for (uint32_t seg = 0; seg < segments; ++seg) {
+            const uint32_t i0 = ring * (segments + 1) + seg;
+            const uint32_t i1 = i0 + 1;
+            const uint32_t i2 = i0 + segments + 1;
+            const uint32_t i3 = i2 + 1;
+            indices.push_back(i0);
+            indices.push_back(i2);
+            indices.push_back(i1);
+            indices.push_back(i1);
+            indices.push_back(i2);
+            indices.push_back(i3);
+        }
+    }
+    return uploadMesh(device, vertices, indices);
+}
+
+MeshPrimitive createRelayTower(rhi::IDevice& device) {
+    std::vector<Vertex> vertices;
+    std::vector<uint32_t> indices;
+
+    auto addBox = [&](float cx, float cy, float cz, float sx, float sy, float sz) {
+        const uint32_t base = static_cast<uint32_t>(vertices.size());
+        const float hx = sx * 0.5f;
+        const float hy = sy * 0.5f;
+        const float hz = sz * 0.5f;
+        const std::array<Vertex, 8> box = {
+            makeVertex(cx - hx, cy - hy, cz + hz, 0, 0, 1, 0, 0),
+            makeVertex(cx + hx, cy - hy, cz + hz, 0, 0, 1, 1, 0),
+            makeVertex(cx + hx, cy + hy, cz + hz, 0, 0, 1, 1, 1),
+            makeVertex(cx - hx, cy + hy, cz + hz, 0, 0, 1, 0, 1),
+            makeVertex(cx + hx, cy - hy, cz - hz, 0, 0, -1, 0, 0),
+            makeVertex(cx - hx, cy - hy, cz - hz, 0, 0, -1, 1, 0),
+            makeVertex(cx - hx, cy + hy, cz - hz, 0, 0, -1, 1, 1),
+            makeVertex(cx + hx, cy + hy, cz - hz, 0, 0, -1, 0, 1),
+        };
+        vertices.insert(vertices.end(), box.begin(), box.end());
+        const std::array<uint32_t, 36> cubeIdx = {
+            0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 3, 2, 7, 7, 6, 3,
+            0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 6, 0, 3, 4, 4, 3, 6,
+        };
+        for (uint32_t idx : cubeIdx) indices.push_back(base + idx);
+    };
+
+    addBox(0.0f, 0.15f, 0.0f, 2.4f, 0.3f, 2.4f);
+    addBox(0.0f, 1.8f, 0.0f, 0.35f, 3.6f, 0.35f);
+    addBox(0.0f, 3.8f, 0.0f, 1.6f, 0.08f, 1.6f);
+    addBox(0.0f, 4.2f, 0.0f, 0.5f, 0.5f, 0.5f);
+    addBox(0.55f, 2.6f, 0.0f, 0.08f, 2.2f, 0.08f);
+    addBox(-0.55f, 2.6f, 0.0f, 0.08f, 2.2f, 0.08f);
+    addBox(0.0f, 2.6f, 0.55f, 0.08f, 2.2f, 0.08f);
+    addBox(0.0f, 2.6f, -0.55f, 0.08f, 2.2f, 0.08f);
 
     return uploadMesh(device, vertices, indices);
 }

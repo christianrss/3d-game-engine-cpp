@@ -14,4 +14,7 @@ namespace engine::assets {
 /// Cor ambiente média extraída de HDR (fallback se arquivo ausente).
 [[nodiscard]] math::Vec3 loadHdrAmbientColor(const std::string& path);
 
+/// HDR equirectangular tonemapped para skybox (RGBA8).
+[[nodiscard]] render::rhi::TexturePtr loadHdrEquirect(render::rhi::IDevice& device, const std::string& path);
+
 } // namespace engine::assets

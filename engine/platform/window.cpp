@@ -126,4 +126,13 @@ void Window::setRelativeMouseMode(bool relative) {
     }
 }
 
+void Window::drawableSize(int& outWidth, int& outHeight) const {
+    if (m_window) {
+        SDL_GetWindowSizeInPixels(m_window, &outWidth, &outHeight);
+    } else {
+        outWidth = m_width;
+        outHeight = m_height;
+    }
+}
+
 } // namespace engine::platform

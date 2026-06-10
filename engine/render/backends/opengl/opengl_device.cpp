@@ -367,6 +367,22 @@ rhi::PipelinePtr OpenGLDevice::createGraphicsPipeline(const rhi::GraphicsPipelin
     if (materialBlock != GL_INVALID_INDEX) {
         glUniformBlockBinding(program, materialBlock, 1);
     }
+    const GLuint shadowBlock = glGetUniformBlockIndex(program, "ShadowUBO");
+    if (shadowBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, shadowBlock, 7);
+    }
+    const GLuint skyBlock = glGetUniformBlockIndex(program, "SkyUBO");
+    if (skyBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, skyBlock, 1);
+    }
+    const GLuint postBlock = glGetUniformBlockIndex(program, "PostUBO");
+    if (postBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, postBlock, 2);
+    }
+    const GLuint blurBlock = glGetUniformBlockIndex(program, "BlurUBO");
+    if (blurBlock != GL_INVALID_INDEX) {
+        glUniformBlockBinding(program, blurBlock, 2);
+    }
     const GLuint lightBlock = glGetUniformBlockIndex(program, "LightUBO");
     if (lightBlock != GL_INVALID_INDEX) {
         glUniformBlockBinding(program, lightBlock, 0);

@@ -15,6 +15,8 @@
 #include "engine/render/passes/post_process.hpp"
 #include "engine/render/rt/ray_tracing.hpp"
 #include "engine/render/scene_renderer.hpp"
+#include "engine/render/shadow_system.hpp"
+#include "engine/render/sky_renderer.hpp"
 #include "engine/render/vfx/particle_system.hpp"
 #include "engine/render/vfx/volumetric_fog.hpp"
 #include "engine/script/lua_vm.hpp"
@@ -45,6 +47,8 @@ private:
 
     engine::ecs::systems::CharacterSystem* m_characterSystem = nullptr;
     std::unique_ptr<engine::render::SceneRenderer> m_sceneRenderer;
+    std::unique_ptr<engine::render::SkyRenderer> m_sky;
+    std::unique_ptr<engine::render::ShadowSystem> m_shadows;
     std::unique_ptr<engine::render::passes::DeferredRenderer> m_deferred;
     std::unique_ptr<engine::render::passes::PostProcessChain> m_post;
     std::unique_ptr<engine::render::rt::RayTracingPass> m_rayTracing;
@@ -57,6 +61,8 @@ private:
 
     float m_sceneTime = 0.0f;
     bool m_showMap = false;
+    int m_frameWidth = 0;
+    int m_frameHeight = 0;
 };
 
 } // namespace game::moon

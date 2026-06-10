@@ -32,6 +32,8 @@ int main(int argc, char* argv[]) {
 
     engine::core::ApplicationConfig config;
     config.title = "Moon Ops — Lunar Engine";
+    config.width = 1600;
+    config.height = 900;
     config.backend = argc > 1 ? parseBackend(argv[1]) : parseBackend(std::getenv("ENGINE_BACKEND"));
 
     game::moon::MoonGame app(config);
