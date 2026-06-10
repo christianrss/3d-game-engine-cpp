@@ -3,6 +3,7 @@
 #include "engine/math/camera.hpp"
 #include "engine/math/orbital.hpp"
 #include "engine/math/transform.hpp"
+#include "engine/physics/physics_world.hpp"
 
 #include <string>
 #include <vector>
@@ -108,6 +109,40 @@ struct ViewModelComponent {
 
 struct PlayerTag {};
 struct EnemyTag {};
+
+struct GroundVehicleComponent {
+    engine::physics::BodyId bodyId = 0;
+    float speed = 0.0f;
+    float maxSpeed = 22.0f;
+    float acceleration = 28.0f;
+    float brakeForce = 40.0f;
+    float steerSpeed = 2.0f;
+    float yaw = 0.0f;
+    bool playerControlled = false;
+    bool occupied = false;
+};
+
+struct TrafficAgentComponent {
+    std::vector<math::Vec3> waypoints;
+    std::size_t waypointIndex = 0;
+    float cruiseSpeed = 11.0f;
+};
+
+struct PedestrianAgentComponent {
+    std::vector<math::Vec3> waypoints;
+    std::size_t waypointIndex = 0;
+    float walkSpeed = 1.5f;
+    float idleTimer = 0.0f;
+};
+
+struct UrbanHudComponent {
+    float timeOfDayHours = 8.0f;
+    float vehicleSpeed = 0.0f;
+    bool inVehicle = false;
+    std::string interactHint;
+};
+
+struct NpcTag {};
 
 struct HudStateComponent {
     float health = 100.0f;

@@ -17,6 +17,7 @@
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/RegisterTypes.h>
 
+#include <cmath>
 #include <glm/glm.hpp>
 #include <thread>
 #include <unordered_map>
@@ -117,6 +118,35 @@ BodyId PhysicsWorld::createBoxBody(const PhysicsBodyDesc& desc) {
     const BodyId id = m_impl->nextId++;
     m_impl->bodies[id] = bodyId;
     return id;
+}
+
+BodyId PhysicsWorld::createDynamicBoxBody(const PhysicsBodyDesc& desc) {
+    JPH::BoxShapeSettings shapeSettings(JPH::Vec3(desc.halfExtents.x, desc.halfExtents.y, desc.halfExtents.z));
+    JPH::ShapeSettings::ShapeResult shapeResult = shapeSettings.Create();
+    JPH::BodyCreationSettings settings(shapeResult.Get(), JPH::RVec3(desc.position.x, desc.position.y, desc.position.z),
+                                       JPH::Quat::sIdentity(), JPH::EMotionType::Dynamic, JPH::ObjectLayer{0});
+    settings.mMassPropertiesOverride.mMass = desc.mass;
+    settings.mFriction = 0.85f;
+    settings.mRestitution = 0.05f;
+    const JPH::BodyID bodyId = m_impl->system->GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::Activate);
+    const BodyId id = m_impl->nextId++;
+    m_impl->bodies[id] = bodyId;
+    return id;
+}
+
+void PhysicsWorld::setBodyRotationYaw(BodyId id, float yawRadians) {
+    const auto it = m_impl->bodies.find(id);
+    if (it == m_impl->bodies.end()) return;
+    const JPH::Quat rot = JPH::Quat::sRotation(JPH::Vec3::sAxisY(), yawRadians);
+    m_impl->system->GetBodyInterface().SetRotation(it->second, rot, JPH::EActivation::Activate);
+}
+
+float PhysicsWorld::getBodyRotationYaw(BodyId id) const {
+    const auto it = m_impl->bodies.find(id);
+    if (it == m_impl->bodies.end()) return 0.0f;
+    const JPH::Quat rot = m_impl->system->GetBodyInterface().GetRotation(it->second);
+    return std::atan2(2.0f * (rot.GetW() * rot.GetY() + rot.GetX() * rot.GetZ()),
+                      1.0f - 2.0f * (rot.GetY() * rot.GetY() + rot.GetZ() * rot.GetZ()));
 }
 
 void PhysicsWorld::setBodyPosition(BodyId id, const math::Vec3& position) {

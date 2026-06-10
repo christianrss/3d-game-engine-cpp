@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "project": "urban_slice",
+  "license_note": "Assets CC0/CC-BY para aprendizado — ver assets/urban/LICENSES.txt",
+  "polyhaven": [
+    {
+      "id": "urban_street_01",
+      "path": "assets/urban/hdri/day.hdr",
+      "resolution": "2k"
+    },
+    {
+      "id": "moonlit_golf",
+      "path": "assets/urban/hdri/night.hdr",
+      "resolution": "2k"
+    }
+  ],
+  "ambientcg": [
+    {
+      "id": "Asphalt026B",
+      "resolution": "2K-JPG",
+      "path": "assets/urban/textures/asphalt"
+    },
+    {
+      "id": "Concrete015",
+      "resolution": "2K-JPG",
+      "path": "assets/urban/textures/concrete"
+    }
+  ],
+  "kenney_zips": [
+    {
+      "url": "https://opengameart.org/sites/default/files/kenney_car-kit.zip",
+      "extract_glb": ["Models/GLB format/sedan.glb", "Models/GLB format/suv.glb", "Models/GLB format/hatchback-sports.glb"],
+      "dest": "assets/urban/meshes/kenney"
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/kenney_city-kit-roads.zip",
+      "extract_glb_prefix": "Models/GLB format/",
+      "dest": "assets/urban/meshes/kenney/roads"
+    },
+    {
+      "url": "https://opengameart.org/sites/default/files/kenney_city-kit-commercial_2.1.zip",
+      "extract_glb_prefix": "Models/GLB format/",
+      "dest": "assets/urban/meshes/kenney/buildings"
+    }
+  ],
+  "direct": [
+    {
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/CesiumMan/glTF-Binary/CesiumMan.glb",
+      "path": "assets/urban/meshes/cesium_man.glb"
+    }
+  ],
+  "map": {
+    "path": "assets/urban/map/city_layout.json"
+  }
+}

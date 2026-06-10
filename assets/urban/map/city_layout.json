@@ -1,0 +1,591 @@
+{
+  "size_m": 1000,
+  "roads": [
+    {
+      "id": "main_ew",
+      "points": [
+        [
+          -450,
+          0,
+          0
+        ],
+        [
+          450,
+          0,
+          0
+        ]
+      ],
+      "lanes": 2
+    },
+    {
+      "id": "main_ns",
+      "points": [
+        [
+          0,
+          0,
+          -450
+        ],
+        [
+          0,
+          0,
+          450
+        ]
+      ],
+      "lanes": 2
+    },
+    {
+      "id": "ring_n",
+      "points": [
+        [
+          -300,
+          0,
+          200
+        ],
+        [
+          300,
+          0,
+          200
+        ]
+      ],
+      "lanes": 1
+    },
+    {
+      "id": "ring_s",
+      "points": [
+        [
+          -300,
+          0,
+          -200
+        ],
+        [
+          300,
+          0,
+          -200
+        ]
+      ],
+      "lanes": 1
+    }
+  ],
+  "sidewalks": [
+    {
+      "id": "sw_n",
+      "points": [
+        [
+          -320,
+          0,
+          215
+        ],
+        [
+          320,
+          0,
+          215
+        ]
+      ]
+    },
+    {
+      "id": "sw_s",
+      "points": [
+        [
+          -320,
+          0,
+          -215
+        ],
+        [
+          320,
+          0,
+          -215
+        ]
+      ]
+    },
+    {
+      "id": "sw_e",
+      "points": [
+        [
+          215,
+          0,
+          -320
+        ],
+        [
+          215,
+          0,
+          320
+        ]
+      ]
+    },
+    {
+      "id": "sw_w",
+      "points": [
+        [
+          -215,
+          0,
+          -320
+        ],
+        [
+          -215,
+          0,
+          320
+        ]
+      ]
+    }
+  ],
+  "building_slots": [
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-a.glb",
+      "pos": [
+        -120,
+        0,
+        120
+      ],
+      "scale": [
+        2.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-b.glb",
+      "pos": [
+        120,
+        0,
+        120
+      ],
+      "scale": [
+        2.2,
+        2.2,
+        2.2
+      ]
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-c.glb",
+      "pos": [
+        -120,
+        0,
+        -120
+      ],
+      "scale": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-d.glb",
+      "pos": [
+        120,
+        0,
+        -120
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ]
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-skyscraper-a.glb",
+      "pos": [
+        -250,
+        0,
+        250
+      ],
+      "scale": [
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/buildings/building-skyscraper-b.glb",
+      "pos": [
+        250,
+        0,
+        250
+      ],
+      "scale": [
+        3.0,
+        3.0,
+        3.0
+      ]
+    }
+  ],
+  "road_tiles": [
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -400,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -360,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -320,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -280,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -240,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -200,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -160,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -120,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -80,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        -40,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        40,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        80,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        120,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        160,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        200,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        240,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        280,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        320,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        360,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        400,
+        0,
+        0
+      ],
+      "rot_y": 0
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -400
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -360
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -320
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -280
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -240
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -200
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -160
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -120
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -80
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        -40
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        40
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        80
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        120
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        160
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        200
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        240
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        280
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        320
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        360
+      ],
+      "rot_y": 90
+    },
+    {
+      "mesh": "assets/urban/meshes/kenney/roads/road-straight.glb",
+      "pos": [
+        0,
+        0,
+        400
+      ],
+      "rot_y": 90
+    }
+  ]
+}

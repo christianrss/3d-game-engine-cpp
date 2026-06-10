@@ -30,7 +30,10 @@ public:
 
     BodyId createCapsuleBody(const PhysicsBodyDesc& desc);
     BodyId createBoxBody(const PhysicsBodyDesc& desc);
+    BodyId createDynamicBoxBody(const PhysicsBodyDesc& desc);
     void setBodyPosition(BodyId id, const math::Vec3& position);
+    void setBodyRotationYaw(BodyId id, float yawRadians);
+    [[nodiscard]] float getBodyRotationYaw(BodyId id) const;
     [[nodiscard]] math::Vec3 getBodyPosition(BodyId id) const;
     [[nodiscard]] math::Vec3 getBodyVelocity(BodyId id) const;
     void applyImpulse(BodyId id, const math::Vec3& impulse);

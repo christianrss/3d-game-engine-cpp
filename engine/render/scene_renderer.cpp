@@ -125,12 +125,13 @@ SceneRenderer::SceneRenderer(rhi::IDevice& device) : m_device(device), m_cache(d
 SceneRenderer::~SceneRenderer() = default;
 
 void SceneRenderer::setLighting(const math::Vec3& sunDir, const math::Vec3& sunColor, float intensity,
-                                const math::Vec3& ambient, float exposure) {
+                                const math::Vec3& ambient, float exposure, float fogDensity) {
     m_sunDir = sunDir;
     m_sunColor = sunColor;
     m_sunIntensity = intensity;
     m_ambient = ambient;
     m_exposure = exposure;
+    m_fogDensity = fogDensity;
 }
 
 void SceneRenderer::drawMesh(const CachedMesh& mesh, const math::Mat4& model, const math::Mat4& viewProjection,
@@ -146,6 +147,7 @@ void SceneRenderer::drawMesh(const CachedMesh& mesh, const math::Mat4& model, co
     frame.sunColor = m_sunColor;
     frame.exposure = m_exposure;
     frame.ambient = m_ambient;
+    frame.pad = m_fogDensity;
     m_frameUbo->upload(&frame, sizeof(frame));
 
     MaterialUBO material{tint, metallic, roughness, emissive, 0.0f};

@@ -281,9 +281,15 @@ void main() {
     color += albedo * 0.08;
     color += uTint.rgb * uEmissive;
 
-    float fog = exp(-vViewDepth * 0.006);
-    vec3 fogColor = vec3(0.015, 0.018, 0.04);
-    color = mix(fogColor, color, fog);
+    if (uPad > 0.0) {
+        float fogAmount = exp(-vViewDepth * uPad);
+        vec3 fogColor = uAmbient * vec3(1.15, 1.1, 1.05);
+        color = mix(fogColor, color, fogAmount);
+    } else {
+        float fogAmount = exp(-vViewDepth * 0.006);
+        vec3 fogColor = vec3(0.015, 0.018, 0.04);
+        color = mix(fogColor, color, fogAmount);
+    }
 
     outColor = vec4(color, 1.0);
 }
@@ -313,6 +319,8 @@ layout(std140, binding = 1) uniform SkyUBO {
     mat4 uViewProjection;
     vec3 uCameraPos;
     float uTime;
+    vec3 uSunDir;
+    float uBlendNight;
 };
 
 out vec3 vDir;
@@ -334,6 +342,8 @@ layout(std140, binding = 1) uniform SkyUBO {
     mat4 uViewProjection;
     vec3 uCameraPos;
     float uTime;
+    vec3 uSunDir;
+    float uBlendNight;
 };
 
 out vec4 outColor;
@@ -364,6 +374,54 @@ void main() {
         vec3 hdr = texture(uHdrSky, uv).rgb;
         col = mix(col, hdr * 2.0, 0.25);
     }
+
+    outColor = vec4(col, 1.0);
+}
+)";
+
+inline constexpr const char* kUrbanSkyFragGlsl = R"(#version 460 core
+in vec3 vDir;
+
+layout(std140, binding = 1) uniform SkyUBO {
+    mat4 uViewProjection;
+    vec3 uCameraPos;
+    float uTime;
+    vec3 uSunDir;
+    float uBlendNight;
+};
+
+out vec4 outColor;
+
+float hash(vec3 p) {
+    return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 43758.5453);
+}
+
+void main() {
+    vec3 dir = normalize(vDir);
+    float elev = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+
+    vec3 dayLow = vec3(0.58, 0.68, 0.82);
+    vec3 dayHigh = vec3(0.20, 0.42, 0.78);
+    vec3 nightLow = vec3(0.06, 0.08, 0.14);
+    vec3 nightHigh = vec3(0.02, 0.03, 0.08);
+
+    vec3 col = mix(mix(dayLow, dayHigh, pow(elev, 0.55)),
+                   mix(nightLow, nightHigh, pow(elev, 0.5)), uBlendNight);
+
+    float haze = pow(1.0 - abs(dir.y), 5.0);
+    col = mix(col, vec3(0.72, 0.76, 0.82), haze * 0.4 * (1.0 - uBlendNight * 0.7));
+
+    vec3 sunDir = normalize(-uSunDir);
+    float sunDot = max(dot(dir, sunDir), 0.0);
+    float sunDisc = pow(sunDot, 900.0);
+    float sunGlow = pow(sunDot, 16.0) * 0.18;
+    vec3 sunCol = vec3(1.0, 0.94, 0.82);
+    float dayLight = 1.0 - uBlendNight;
+    col += sunCol * sunDisc * 10.0 * dayLight;
+    col += sunCol * sunGlow * dayLight;
+
+    float stars = step(0.9988, hash(floor(dir * 520.0)));
+    col += stars * vec3(0.75, 0.8, 1.0) * uBlendNight * 0.5;
 
     outColor = vec4(col, 1.0);
 }

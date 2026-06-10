@@ -30,7 +30,7 @@ public:
                        const math::Mat4& viewProjection, const math::Camera& camera, float time);
 
     void setLighting(const math::Vec3& sunDir, const math::Vec3& sunColor, float intensity,
-                     const math::Vec3& ambient, float exposure);
+                     const math::Vec3& ambient, float exposure, float fogDensity = 0.0f);
     void drawWorldShadow(const ecs::World& world, const math::Mat4& lightViewProj, float time);
 
 private:
@@ -52,6 +52,7 @@ private:
     math::Vec3 m_ambient{0.03f, 0.035f, 0.05f};
     float m_sunIntensity = 1.2f;
     float m_exposure = 1.1f;
+    float m_fogDensity = 0.0f;
 };
 
 } // namespace engine::render

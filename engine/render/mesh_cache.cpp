@@ -34,6 +34,8 @@ void applyDiskMaterial(rhi::IDevice& device, CachedMesh& result, const assets::D
 bool isRealAssetPath(const std::string& meshPath) {
     return meshPath.find("/cc0/") != std::string::npos
         || meshPath.find("\\cc0\\") != std::string::npos
+        || meshPath.find("/urban/") != std::string::npos
+        || meshPath.find("\\urban\\") != std::string::npos
         || (meshPath.size() >= 4 && meshPath.ends_with(".glb"));
 }
 
