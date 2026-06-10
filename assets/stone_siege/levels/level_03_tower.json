@@ -1,0 +1,16 @@
+{
+  "id": "level_03_tower",
+  "name": "Torre Alta",
+  "hdri": "assets/stone_siege/hdri/quarry_day.hdr",
+  "spawn": { "position": [0, 1.8, -14], "yaw": 0 },
+  "stones_allowed": 10,
+  "objective": { "type": "destroy_percent", "target": 60 },
+  "structures": [],
+  "stacks": [
+    { "origin": [10, 0, 18], "pattern": "tower_6", "material": "stone" }
+  ],
+  "targets": [
+    { "type": "dummy", "pos": [10, 7, 18], "health": 40, "score": 600 }
+  ],
+  "ground": { "size": [45, 45], "texture": "gravel" }
+}

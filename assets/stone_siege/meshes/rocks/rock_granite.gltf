@@ -1,0 +1,108 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "MoonOps download_assets.py"
+  },
+  "buffers": [
+    {
+      "byteLength": 8640,
+      "uri": "rock_granite.bin"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 5280,
+      "byteStride": 32,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5280,
+      "byteLength": 3360,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 165,
+      "type": "VEC3",
+      "byteOffset": 0,
+      "min": [
+        -200,
+        -1,
+        -200
+      ],
+      "max": [
+        200,
+        2,
+        200
+      ]
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 165,
+      "type": "VEC3",
+      "byteOffset": 12
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 165,
+      "type": "VEC2",
+      "byteOffset": 24
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5125,
+      "count": 840,
+      "type": "SCALAR"
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.35,
+          0.34,
+          0.33,
+          1.0
+        ],
+        "metallicFactor": 0.08,
+        "roughnessFactor": 0.85
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0
+}

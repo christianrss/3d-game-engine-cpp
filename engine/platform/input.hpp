@@ -17,6 +17,15 @@ enum class Action {
     Reload,
     Interact,
     ToggleMap,
+    Throw,
+    RestartLevel,
+    NextLevel,
+    SkipCinematic,
+    SelectStone1,
+    SelectStone2,
+    SelectStone3,
+    SelectStone4,
+    SelectStone5,
     Count
 };
 
@@ -37,8 +46,10 @@ public:
     void endFrame();
 
     void addMouseDelta(float dx, float dy);
+    void addScrollDelta(float delta);
     [[nodiscard]] float mouseDeltaX() const { return m_mouseDeltaX; }
     [[nodiscard]] float mouseDeltaY() const { return m_mouseDeltaY; }
+    [[nodiscard]] float scrollDelta() const { return m_scrollDelta; }
 
 private:
     std::array<int, static_cast<std::size_t>(Action::Count)> m_bindings{};
@@ -49,6 +60,7 @@ private:
     std::array<bool, static_cast<std::size_t>(Action::Count)> m_pressed{};
     float m_mouseDeltaX = 0.0f;
     float m_mouseDeltaY = 0.0f;
+    float m_scrollDelta = 0.0f;
 };
 
 } // namespace engine::platform

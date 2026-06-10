@@ -18,6 +18,7 @@ enum class WindowEventType {
     MouseMotion,
     MouseButtonDown,
     MouseButtonUp,
+    MouseWheel,
 };
 
 struct WindowEvent {
@@ -31,6 +32,7 @@ struct WindowEvent {
     float mouseDeltaX = 0.0f;
     float mouseDeltaY = 0.0f;
     int mouseButton = 0;
+    float scrollY = 0.0f;
 };
 
 using WindowEventCallback = std::function<void(const WindowEvent&)>;

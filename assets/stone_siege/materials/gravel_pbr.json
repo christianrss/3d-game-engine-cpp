@@ -1,0 +1,7 @@
+{
+  "albedo": "assets/stone_siege/textures/gravel/diff_2k.jpg",
+  "normal": "assets/stone_siege/textures/gravel/nor_gl_2k.jpg",
+  "metallicRoughness": "assets/stone_siege/textures/gravel/rough_2k.jpg",
+  "metallic": 0.0,
+  "roughness": 0.92
+}

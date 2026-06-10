@@ -318,6 +318,49 @@ def generate_rock() -> tuple[list, list]:
     return generate_sphere(0.85, 12, 9)
 
 
+def generate_pebble() -> tuple[list, list]:
+    return generate_sphere(0.25, 8, 6)
+
+
+def generate_granite_rock() -> tuple[list, list]:
+    return generate_sphere(0.55, 14, 10)
+
+
+def generate_split_rock() -> tuple[list, list]:
+    return generate_sphere(0.4, 10, 8)
+
+
+def generate_explosive_rock() -> tuple[list, list]:
+    return generate_sphere(0.45, 12, 9)
+
+
+def generate_colored_block(color: tuple, size: float = 1.0) -> tuple[list, list]:
+    verts, indices = generate_lander_from_boxes([((-size * 0.5, 0.0, -size * 0.5), (size * 0.5, size, size * 0.5))])
+    return verts, indices
+
+
+def generate_barrel_shape() -> tuple[list, list]:
+    boxes = [
+        ((-0.35, 0.0, -0.35), (0.35, 0.9, 0.35)),
+        ((-0.38, 0.15, -0.38), (0.38, 0.2, 0.38)),
+        ((-0.38, 0.65, -0.38), (0.38, 0.7, 0.38)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_target_dummy() -> tuple[list, list]:
+    boxes = [
+        ((-0.15, 0.0, -0.08), (0.15, 0.6, 0.08)),
+        ((-0.35, 0.55, -0.05), (0.35, 0.65, 0.05)),
+        ((-0.08, 0.6, -0.08), (0.08, 1.4, 0.08)),
+    ]
+    return generate_lander_from_boxes(boxes)
+
+
+def generate_ground_plane_mesh() -> tuple[list, list]:
+    return generate_plane(40.0, 40.0, 4)
+
+
 def generate_relay_tower() -> tuple[list, list]:
     boxes = [
         ((-1.2, 0.0, -1.2), (1.2, 0.3, 1.2)),
@@ -439,6 +482,36 @@ def generate_mesh(item: dict, dry_run: bool) -> None:
     elif gen == "rock":
         verts, indices = generate_rock()
         material = {"baseColor": [0.38, 0.35, 0.32, 1.0], "metallic": 0.05, "roughness": 0.88}
+    elif gen == "pebble":
+        verts, indices = generate_pebble()
+        material = {"baseColor": [0.42, 0.4, 0.38, 1.0], "metallic": 0.05, "roughness": 0.9}
+    elif gen == "granite":
+        verts, indices = generate_granite_rock()
+        material = {"baseColor": [0.35, 0.34, 0.33, 1.0], "metallic": 0.08, "roughness": 0.85}
+    elif gen == "split_rock":
+        verts, indices = generate_split_rock()
+        material = {"baseColor": [0.4, 0.38, 0.35, 1.0], "metallic": 0.05, "roughness": 0.88}
+    elif gen == "explosive_rock":
+        verts, indices = generate_explosive_rock()
+        material = {"baseColor": [0.55, 0.25, 0.15, 1.0], "metallic": 0.2, "roughness": 0.6}
+    elif gen == "block_stone":
+        verts, indices = generate_colored_block((0.5, 0.48, 0.45))
+        material = {"baseColor": [0.5, 0.48, 0.45, 1.0], "metallic": 0.05, "roughness": 0.85}
+    elif gen == "block_wood":
+        verts, indices = generate_colored_block((0.55, 0.4, 0.25))
+        material = {"baseColor": [0.55, 0.4, 0.25, 1.0], "metallic": 0.0, "roughness": 0.75}
+    elif gen == "block_glass":
+        verts, indices = generate_colored_block((0.7, 0.85, 0.95))
+        material = {"baseColor": [0.7, 0.85, 0.95, 0.7], "metallic": 0.0, "roughness": 0.15}
+    elif gen == "barrel":
+        verts, indices = generate_barrel_shape()
+        material = {"baseColor": [0.6, 0.2, 0.15, 1.0], "metallic": 0.3, "roughness": 0.5}
+    elif gen == "target_dummy":
+        verts, indices = generate_target_dummy()
+        material = {"baseColor": [0.85, 0.75, 0.65, 1.0], "metallic": 0.0, "roughness": 0.7}
+    elif gen == "ground_plane":
+        verts, indices = generate_ground_plane_mesh()
+        material = {"baseColor": [0.45, 0.42, 0.38, 1.0], "metallic": 0.0, "roughness": 0.92}
     elif gen == "relay_tower":
         verts, indices = generate_relay_tower()
         material = {"baseColor": [0.62, 0.64, 0.68, 1.0], "metallic": 0.7, "roughness": 0.38}
@@ -468,7 +541,9 @@ def synthesize_samples(profile: str, duration: float, sample_rate: int = 44100) 
     for i in range(count):
         t = i / count
         env = math.exp(-t * {"laser_shot": 10.0, "laser_impact": 14.0, "footstep": 8.0,
-                             "reload": 5.0, "gunshot": 12.0}.get(profile, 8.0))
+                             "reload": 5.0, "gunshot": 12.0, "rock_throw": 9.0,
+                             "rock_impact_heavy": 7.0, "rock_impact_light": 12.0,
+                             "structure_collapse": 4.0, "target_hit": 10.0}.get(profile, 8.0))
         noise = (rng.random() * 2.0 - 1.0)
         if profile == "laser_shot":
             freq = 1400.0 - 900.0 * t
@@ -485,6 +560,23 @@ def synthesize_samples(profile: str, duration: float, sample_rate: int = 44100) 
             click = math.sin(2.0 * math.pi * (280.0 - 120.0 * t) * i / sample_rate)
             clack = 1.0 if 0.35 < t < 0.38 or 0.72 < t < 0.75 else 0.0
             sample = (click * 0.35 + noise * 0.2 + clack * noise * 0.6) * env * 0.48
+        elif profile == "rock_throw":
+            freq = 180.0 - 80.0 * t
+            tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
+            sample = (tone * 0.25 + noise * 0.35) * env * 0.5
+        elif profile == "rock_impact_heavy":
+            thump = math.sin(2.0 * math.pi * (60.0 - 30.0 * t) * i / sample_rate)
+            sample = (thump * 0.65 + noise * 0.45) * env * 0.7
+        elif profile == "rock_impact_light":
+            thump = math.sin(2.0 * math.pi * (120.0 - 60.0 * t) * i / sample_rate)
+            sample = (thump * 0.4 + noise * 0.35) * env * 0.45
+        elif profile == "structure_collapse":
+            thump = math.sin(2.0 * math.pi * (45.0 - 20.0 * t) * i / sample_rate)
+            sample = (thump * 0.5 + noise * 0.6) * env * 0.65
+        elif profile == "target_hit":
+            freq = 350.0 - 200.0 * t
+            tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
+            sample = (tone * 0.35 + noise * 0.4) * env * 0.55
         else:
             freq = 200.0 - 130.0 * t
             tone = math.sin(2.0 * math.pi * freq * i / sample_rate)
@@ -681,18 +773,22 @@ def write_material(item: dict, dry_run: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Baixa assets Moon Ops")
+    parser = argparse.ArgumentParser(description="Baixa assets Moon Ops / Stone Siege")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--manifest", type=str, default="assets/manifest.json",
+                        help="Caminho do manifest JSON")
     args = parser.parse_args()
 
-    if not MANIFEST.exists():
-        print(f"Manifest não encontrado: {MANIFEST}", file=sys.stderr)
+    manifest_path = ROOT / args.manifest
+    if not manifest_path.exists():
+        print(f"Manifest não encontrado: {manifest_path}", file=sys.stderr)
         return 1
 
-    with MANIFEST.open(encoding="utf-8") as f:
+    with manifest_path.open(encoding="utf-8") as f:
         manifest = json.load(f)
 
-    log("=== Moon Ops — download de assets ===")
+    project = manifest.get("project", manifest.get("description", "assets"))
+    log(f"=== {project} — download de assets ===")
 
     for item in manifest.get("textures", []):
         log(f"[textures] {item['id']}")

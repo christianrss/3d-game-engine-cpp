@@ -17,6 +17,9 @@ enum class ParticleType {
     LaserMuzzle,
     LaserSpark,
     LaserImpact,
+    RockDust,
+    RockDebris,
+    StoneTrail,
 };
 
 struct Particle {

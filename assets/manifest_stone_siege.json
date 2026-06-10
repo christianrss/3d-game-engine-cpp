@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "project": "stone_siege",
+  "license_note": "Assets CC0 — ver fontes em manifest",
+  "hdri": [
+    {
+      "id": "quarry_day",
+      "polyhaven_id": "abandoned_parking",
+      "path": "assets/stone_siege/hdri/quarry_day.hdr",
+      "resolution": "2k"
+    },
+    {
+      "id": "canyon_sunset",
+      "polyhaven_id": "sunset_fairway",
+      "path": "assets/stone_siege/hdri/canyon_sunset.hdr",
+      "resolution": "2k"
+    },
+    {
+      "id": "overcast_ruins",
+      "polyhaven_id": "derelict_highway_midday",
+      "path": "assets/stone_siege/hdri/overcast_ruins.hdr",
+      "resolution": "2k"
+    }
+  ],
+  "textures": [
+    {
+      "id": "gravel_floor",
+      "polyhaven_id": "gravel_floor_02",
+      "path": "assets/stone_siege/textures/gravel/",
+      "maps": ["diff", "nor_gl", "rough"],
+      "resolution": "2k"
+    }
+  ],
+  "materials": [
+    {
+      "id": "gravel_pbr",
+      "path": "assets/stone_siege/materials/gravel_pbr.json",
+      "texture_dir": "assets/stone_siege/textures/gravel/",
+      "metallic": 0.0,
+      "roughness": 0.92
+    }
+  ],
+  "meshes": [
+    {
+      "id": "rock_pebble",
+      "path": "assets/stone_siege/meshes/rocks/rock_pebble.gltf",
+      "generator": "pebble"
+    },
+    {
+      "id": "rock_granite",
+      "path": "assets/stone_siege/meshes/rocks/rock_granite.gltf",
+      "generator": "granite"
+    },
+    {
+      "id": "rock_split",
+      "path": "assets/stone_siege/meshes/rocks/rock_split.gltf",
+      "generator": "split_rock"
+    },
+    {
+      "id": "rock_explosive",
+      "path": "assets/stone_siege/meshes/rocks/rock_explosive.gltf",
+      "generator": "explosive_rock"
+    },
+    {
+      "id": "block_stone",
+      "path": "assets/stone_siege/meshes/props/block_stone.gltf",
+      "generator": "block_stone"
+    },
+    {
+      "id": "block_wood",
+      "path": "assets/stone_siege/meshes/props/block_wood.gltf",
+      "generator": "block_wood"
+    },
+    {
+      "id": "block_glass",
+      "path": "assets/stone_siege/meshes/props/block_glass.gltf",
+      "generator": "block_glass"
+    },
+    {
+      "id": "barrel",
+      "path": "assets/stone_siege/meshes/props/barrel.gltf",
+      "generator": "barrel"
+    },
+    {
+      "id": "crate",
+      "path": "assets/stone_siege/meshes/props/crate.gltf",
+      "generator": "crate"
+    },
+    {
+      "id": "target_dummy",
+      "path": "assets/stone_siege/meshes/props/target_dummy.gltf",
+      "generator": "target_dummy"
+    },
+    {
+      "id": "ground_plane",
+      "path": "assets/stone_siege/meshes/environment/ground_plane.gltf",
+      "generator": "ground_plane"
+    }
+  ],
+  "audio": [
+    {
+      "id": "rock_throw",
+      "path": "assets/stone_siege/audio/rock_throw.wav",
+      "profile": "rock_throw",
+      "duration": 0.15
+    },
+    {
+      "id": "rock_impact_heavy",
+      "path": "assets/stone_siege/audio/rock_impact_heavy.wav",
+      "profile": "rock_impact_heavy",
+      "duration": 0.25
+    },
+    {
+      "id": "rock_impact_light",
+      "path": "assets/stone_siege/audio/rock_impact_light.wav",
+      "profile": "rock_impact_light",
+      "duration": 0.12
+    },
+    {
+      "id": "structure_collapse",
+      "path": "assets/stone_siege/audio/structure_collapse.wav",
+      "profile": "structure_collapse",
+      "duration": 0.6
+    },
+    {
+      "id": "target_hit",
+      "path": "assets/stone_siege/audio/target_hit.wav",
+      "profile": "target_hit",
+      "duration": 0.18
+    }
+  ]
+}

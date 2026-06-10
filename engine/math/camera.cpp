@@ -14,6 +14,12 @@ void Camera::rotate(float deltaYaw, float deltaPitch) {
     pitch = std::clamp(pitch + deltaPitch, -kPitchLimit, kPitchLimit);
 }
 
+void Camera::lookAt(const Vec3& target) {
+    const Vec3 dir = normalize(target - position);
+    pitch = std::asin(std::clamp(dir.y, -1.0f, 1.0f));
+    yaw = std::atan2(dir.z, dir.x);
+}
+
 Vec3 Camera::forward() const {
     const float cosPitch = std::cos(pitch);
     return normalize(Vec3{

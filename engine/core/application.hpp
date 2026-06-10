@@ -52,6 +52,7 @@ protected:
     [[nodiscard]] platform::Window& window() { return *m_window; }
     [[nodiscard]] render::rhi::IDevice& device() { return *m_device; }
     [[nodiscard]] float deltaTime() const { return m_time.deltaTime(); }
+    [[nodiscard]] Time& time() { return m_time; }
 
 private:
     bool init();

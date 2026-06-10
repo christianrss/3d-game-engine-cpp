@@ -36,6 +36,8 @@ bool isRealAssetPath(const std::string& meshPath) {
         || meshPath.find("\\cc0\\") != std::string::npos
         || meshPath.find("/urban/") != std::string::npos
         || meshPath.find("\\urban\\") != std::string::npos
+        || meshPath.find("/stone_siege/") != std::string::npos
+        || meshPath.find("\\stone_siege\\") != std::string::npos
         || (meshPath.size() >= 4 && meshPath.ends_with(".glb"));
 }
 
@@ -176,6 +178,38 @@ bool loadProceduralMesh(CachedMesh& result, rhi::IDevice& device, const std::str
     if (meshPath.find("projectile") != std::string::npos) {
         result.primitive = createSphere(device, 0.12f, 8, 6);
         if (!result.albedo) result.albedo = createSolidTexture(device, 80, 255, 255);
+        return true;
+    }
+    if (meshPath.find("stone_siege") != std::string::npos || meshPath.find("rock_pebble") != std::string::npos) {
+        if (meshPath.find("pebble") != std::string::npos) {
+            result.primitive = createSphere(device, 0.25f, 8, 6);
+        } else if (meshPath.find("granite") != std::string::npos) {
+            result.primitive = createRockBoulder(device);
+        } else if (meshPath.find("explosive") != std::string::npos) {
+            result.primitive = createSphere(device, 0.45f, 10, 8);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 140, 65, 40);
+        } else if (meshPath.find("ground_plane") != std::string::npos) {
+            result.primitive = createPlane(device, 40.0f, 40.0f, 4);
+        } else if (meshPath.find("barrel") != std::string::npos) {
+            result.primitive = createCube(device, 0.7f);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 150, 50, 40);
+        } else if (meshPath.find("block_glass") != std::string::npos) {
+            result.primitive = createCube(device, 1.0f);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 180, 220, 240);
+        } else if (meshPath.find("block_wood") != std::string::npos) {
+            result.primitive = createCube(device, 1.0f);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 140, 100, 65);
+        } else if (meshPath.find("block") != std::string::npos) {
+            result.primitive = createCube(device, 1.0f);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 125, 120, 115);
+        } else if (meshPath.find("target_dummy") != std::string::npos) {
+            result.primitive = createCube(device, 0.5f);
+            if (!result.albedo) result.albedo = createSolidTexture(device, 220, 190, 165);
+        } else {
+            result.primitive = createRockBoulder(device);
+        }
+        result.metallic = 0.05f;
+        result.roughness = 0.85f;
         return true;
     }
     return false;

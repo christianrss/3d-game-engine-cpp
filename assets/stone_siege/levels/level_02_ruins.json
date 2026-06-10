@@ -1,0 +1,21 @@
+{
+  "id": "level_02_ruins",
+  "name": "Ruínas",
+  "hdri": "assets/stone_siege/hdri/overcast_ruins.hdr",
+  "spawn": { "position": [-2, 1.8, -12], "yaw": 5 },
+  "stones_allowed": 10,
+  "objective": { "type": "destroy_all_targets", "target": 100 },
+  "structures": [
+    { "type": "block_stone", "pos": [6, 0.5, 14], "size": [1, 1, 1], "material": "stone" },
+    { "type": "block_stone", "pos": [7, 0.5, 14], "size": [1, 1, 1], "material": "stone" }
+  ],
+  "stacks": [
+    { "origin": [12, 0, 16], "pattern": "pyramid_3x3", "material": "wood" }
+  ],
+  "targets": [
+    { "type": "barrel", "pos": [6, 1.5, 14], "health": 25, "score": 400 },
+    { "type": "crate", "pos": [12, 3, 16], "health": 35, "score": 450 },
+    { "type": "barrel", "pos": [14, 0.8, 18], "health": 25, "score": 400 }
+  ],
+  "ground": { "size": [50, 50], "texture": "gravel" }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "level_04_canyon",
+  "name": "Cânion",
+  "hdri": "assets/stone_siege/hdri/canyon_sunset.hdr",
+  "spawn": { "position": [-4, 1.8, -10], "yaw": 8 },
+  "stones_allowed": 5,
+  "objective": { "type": "destroy_all_targets", "target": 100 },
+  "structures": [
+    { "type": "block_stone", "pos": [5, 0.5, 12], "size": [1, 2, 1], "material": "concrete" },
+    { "type": "block_stone", "pos": [6, 0.5, 13], "size": [1, 2, 1], "material": "concrete" },
+    { "type": "block_stone", "pos": [7, 1.5, 14], "size": [1, 1, 1], "material": "glass" },
+    { "type": "block_stone", "pos": [8, 0.5, 15], "size": [1, 2, 1], "material": "concrete" }
+  ],
+  "stacks": [
+    { "origin": [14, 0, 20], "pattern": "pyramid_3x3", "material": "wood" }
+  ],
+  "targets": [
+    { "type": "barrel", "pos": [16, 0.8, 22], "health": 30, "score": 500 },
+    { "type": "crate", "pos": [7, 2.5, 14], "health": 20, "score": 350 }
+  ],
+  "ground": { "size": [35, 55], "texture": "gravel" }
+}

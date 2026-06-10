@@ -91,6 +91,9 @@ void ParticleSystem::emit(ParticleType type, const math::Vec3& position, const m
         case ParticleType::LaserMuzzle: p.color = {0.4f, 0.95f, 1.0f, 1.0f}; p.lifetime = 0.08f; p.size = 0.35f; break;
         case ParticleType::LaserSpark: p.color = {0.6f, 1.0f, 1.0f, 0.9f}; p.lifetime = 0.12f; p.size = 0.25f; break;
         case ParticleType::LaserImpact: p.color = {0.3f, 0.85f, 1.0f, 0.8f}; p.lifetime = 0.4f; p.size = 0.5f; break;
+        case ParticleType::RockDust: p.color = {0.55f, 0.48f, 0.4f, 0.65f}; p.lifetime = 0.8f; p.size = 0.35f; break;
+        case ParticleType::RockDebris: p.color = {0.45f, 0.4f, 0.35f, 0.9f}; p.lifetime = 0.5f; p.size = 0.18f; break;
+        case ParticleType::StoneTrail: p.color = {0.7f, 0.65f, 0.6f, 0.35f}; p.lifetime = 0.25f; p.size = 0.12f; break;
         }
         m_particles.push_back(p);
     }

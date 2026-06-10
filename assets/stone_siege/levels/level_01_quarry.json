@@ -1,0 +1,16 @@
+{
+  "id": "level_01_quarry",
+  "name": "Pedreira",
+  "hdri": "assets/stone_siege/hdri/quarry_day.hdr",
+  "spawn": { "position": [0, 1.8, -10], "yaw": 0 },
+  "stones_allowed": 8,
+  "objective": { "type": "destroy_percent", "target": 50 },
+  "structures": [],
+  "stacks": [
+    { "origin": [8, 0, 15], "pattern": "pyramid_3x3", "material": "stone" }
+  ],
+  "targets": [
+    { "type": "barrel", "pos": [8, 4, 15], "health": 30, "score": 500 }
+  ],
+  "ground": { "size": [40, 40], "texture": "gravel" }
+}

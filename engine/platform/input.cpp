@@ -16,6 +16,15 @@ InputMap::InputMap() {
     bind(Action::Reload, SDLK_R);
     bind(Action::Interact, SDLK_E);
     bind(Action::ToggleMap, SDLK_M);
+    bindMouse(Action::Throw, SDL_BUTTON_LEFT);
+    bind(Action::RestartLevel, SDLK_R);
+    bind(Action::NextLevel, SDLK_N);
+    bind(Action::SkipCinematic, SDLK_SPACE);
+    bind(Action::SelectStone1, SDLK_1);
+    bind(Action::SelectStone2, SDLK_2);
+    bind(Action::SelectStone3, SDLK_3);
+    bind(Action::SelectStone4, SDLK_4);
+    bind(Action::SelectStone5, SDLK_5);
 }
 
 void InputMap::bind(Action action, int keyCode) {
@@ -74,12 +83,17 @@ bool InputMap::wasActionPressed(Action action) {
 void InputMap::endFrame() {
     m_mouseDeltaX = 0.0f;
     m_mouseDeltaY = 0.0f;
+    m_scrollDelta = 0.0f;
     m_pressed.fill(false);
 }
 
 void InputMap::addMouseDelta(float dx, float dy) {
     m_mouseDeltaX += dx;
     m_mouseDeltaY += dy;
+}
+
+void InputMap::addScrollDelta(float delta) {
+    m_scrollDelta += delta;
 }
 
 } // namespace engine::platform

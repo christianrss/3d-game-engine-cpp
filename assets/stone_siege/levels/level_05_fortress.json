@@ -1,0 +1,28 @@
+{
+  "id": "level_05_fortress",
+  "name": "Fortaleza",
+  "hdri": "assets/stone_siege/hdri/overcast_ruins.hdr",
+  "spawn": { "position": [0, 1.8, -16], "yaw": 0 },
+  "stones_allowed": 12,
+  "objective": { "type": "combo", "target": 80 },
+  "structures": [
+    { "type": "block_stone", "pos": [4, 0.5, 14], "size": [1, 1, 1], "material": "concrete" },
+    { "type": "block_stone", "pos": [5, 0.5, 14], "size": [1, 1, 1], "material": "concrete" },
+    { "type": "block_stone", "pos": [6, 0.5, 14], "size": [1, 1, 1], "material": "concrete" },
+    { "type": "block_stone", "pos": [4, 1.5, 14], "size": [1, 1, 1], "material": "stone" },
+    { "type": "block_stone", "pos": [5, 1.5, 14], "size": [1, 1, 1], "material": "stone" },
+    { "type": "block_stone", "pos": [6, 1.5, 14], "size": [1, 1, 1], "material": "stone" }
+  ],
+  "stacks": [
+    { "origin": [12, 0, 18], "pattern": "pyramid_4x4", "material": "stone" },
+    { "origin": [16, 0, 22], "pattern": "pyramid_3x3", "material": "wood" }
+  ],
+  "targets": [
+    { "type": "barrel", "pos": [5, 3, 14], "health": 40, "score": 500 },
+    { "type": "crate", "pos": [12, 4, 18], "health": 35, "score": 450 },
+    { "type": "dummy", "pos": [16, 3, 22], "health": 50, "score": 600 },
+    { "type": "barrel", "pos": [18, 0.8, 24], "health": 30, "score": 400 },
+    { "type": "crate", "pos": [14, 0.8, 20], "health": 30, "score": 400 }
+  ],
+  "ground": { "size": [55, 55], "texture": "gravel" }
+}

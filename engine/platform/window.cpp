@@ -101,6 +101,12 @@ void Window::pollEvents(const WindowEventCallback& callback) {
             callback(engineEvent);
             break;
 
+        case SDL_EVENT_MOUSE_WHEEL:
+            engineEvent.type = WindowEventType::MouseWheel;
+            engineEvent.scrollY = event.wheel.y;
+            callback(engineEvent);
+            break;
+
         default:
             break;
         }

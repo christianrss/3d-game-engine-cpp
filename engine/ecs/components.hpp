@@ -31,9 +31,90 @@ struct OrbitalBodyComponent {
 };
 
 struct RigidBodyComponent {
+    physics::BodyId bodyId = physics::kInvalidBody;
     bool dynamic = true;
     float mass = 1.0f;
-    math::Vec3 velocity{0.0f};
+    bool syncFromPhysics = true;
+};
+
+enum class StoneType : int {
+    Pebble = 0,
+    Boulder = 1,
+    Granite = 2,
+    Split = 3,
+    Explosive = 4,
+    Count = 5,
+};
+
+enum class BlockMaterial : int {
+    Wood = 0,
+    Stone = 1,
+    Glass = 2,
+    Concrete = 3,
+};
+
+struct StoneInventoryComponent {
+    int remaining = 8;
+    int selectedType = static_cast<int>(StoneType::Boulder);
+    int maxStones = 8;
+};
+
+struct ThrowableStoneComponent {
+    StoneType stoneType = StoneType::Boulder;
+    float mass = 5.0f;
+    float damage = 25.0f;
+    float breakThreshold = 15.0f;
+    float radius = 0.35f;
+    physics::BodyId bodyId = physics::kInvalidBody;
+    bool active = false;
+    float lifetime = 0.0f;
+    bool splitOnImpact = false;
+    bool explosive = false;
+};
+
+struct DestructibleBlockComponent {
+    float health = 100.0f;
+    float maxHealth = 100.0f;
+    BlockMaterial material = BlockMaterial::Stone;
+    bool broken = false;
+    physics::BodyId bodyId = physics::kInvalidBody;
+    physics::ConstraintId constraintId = physics::kInvalidConstraint;
+    float breakImpulse = 20.0f;
+    int scoreValue = 100;
+};
+
+struct StoneTargetComponent {
+    float health = 50.0f;
+    float maxHealth = 50.0f;
+    float scoreValue = 500.0f;
+    physics::BodyId bodyId = physics::kInvalidBody;
+    bool destroyed = false;
+};
+
+struct StoneScoreComponent {
+    int score = 0;
+    int stars = 0;
+    int blocksDestroyed = 0;
+    int targetsDestroyed = 0;
+    int totalBlocks = 0;
+    int totalTargets = 0;
+    bool levelComplete = false;
+    bool levelFailed = false;
+    float objectiveTarget = 70.0f;
+    std::string objectiveType = "destroy_percent";
+};
+
+struct StoneHudComponent {
+    float chargePower = 0.0f;
+    bool charging = false;
+    int stonesRemaining = 8;
+    int selectedStone = 1;
+    int score = 0;
+    int stars = 0;
+    std::string levelName;
+    std::string objectiveText;
+    float hitMarkerFlash = 0.0f;
+    bool cinematicActive = false;
 };
 
 struct CharacterControllerComponent {
@@ -78,6 +159,7 @@ struct ProjectileComponent {
 struct TargetComponent {
     float health = 100.0f;
     float maxHealth = 100.0f;
+    float scoreValue = 0.0f;
 };
 
 struct DroneComponent {

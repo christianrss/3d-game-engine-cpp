@@ -18,6 +18,7 @@ struct Camera {
     ProjectionType projection = ProjectionType::Perspective;
 
     void rotate(float deltaYaw, float deltaPitch);
+    void lookAt(const Vec3& target);
     [[nodiscard]] Vec3 forward() const;
     [[nodiscard]] Vec3 right() const;
     [[nodiscard]] Vec3 up() const;
